@@ -1,0 +1,175 @@
+/**
+ * Design System Liturgique — Diocèse Anglican de Goma
+ * Typographie sacrée, palette canonique et accessibilité sanctuaire
+ */
+
+:root {
+  /* Couleurs Canoniques Officielles (Kitabu Cha Sala p. 743) */
+  --color-canonical-green: #2E7D32;
+  --color-canonical-purple: #6A1B9A;
+  --color-canonical-red: #C62828;
+  --color-canonical-gold: #D4AF37;
+  --color-canonical-gold-hover: #b89528;
+  /* Version du or lisible comme texte sur fond clair (WCAG AA). */
+  --color-gold-text: #8A6D1F;
+
+  /* Thème Neutre Fidèle / Assemblée (Slate / Navy sobre) */
+  --bg-primary: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --bg-secondary: #EDF2F7;
+  --border-color: #E2E8F0;
+  --border-light: #F1F5F9;
+
+  --text-main: #0F172A;
+  --text-muted: #64748B;
+  --text-light: #64748B;
+
+  --accent-navy: #1E293B;
+  --accent-blue: #0284C7;
+  --accent-gold: #D4AF37;
+
+  /* Typographie Liturgique */
+  --font-serif: "Merriweather", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Playfair Display", Georgia, serif;
+
+  /* Rubriques Canoniques (Rouge d'autel) */
+  --rubric-color: #B91C1C;
+  --rubric-bg: #FEF2F2;
+  --rubric-border: #FECACA;
+
+  /* Répons de l'Assemblée */
+  --response-color: #0369A1;
+  --response-bg: #F0F9FF;
+  --response-border: #BAE6FD;
+
+  /* Posture tags */
+  --posture-stand-bg: #FEF3C7;
+  --posture-stand-text: #92400E;
+  --posture-kneel-bg: #EDE9FE;
+  --posture-kneel-text: #5B21B6;
+  --posture-sit-bg: #E0F2FE;
+  --posture-sit-text: #075985;
+
+  /* Élévations et ombres */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.12);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-full: 9999px;
+
+  /* Échelle de texte dynamique */
+  --text-base-size: 16px;
+  --line-height-sacred: 1.75;
+}
+
+/* Mode Sombre (Sanctuaire Nocturne / Éclairage tamisé) */
+[data-theme="dark"] {
+  --bg-primary: #090D16;
+  --bg-surface: #111827;
+  --bg-card: #162032;
+  --bg-secondary: #1F293D;
+  --border-color: #2D3748;
+  --border-light: #1E293B;
+
+  --text-main: #F8FAFC;
+  --text-muted: #94A3B8;
+  --text-light: #94A3B8;
+  --color-gold-text: #E8C766;
+
+  --accent-navy: #334155;
+  --accent-blue: #38BDF8;
+
+  --rubric-color: #F87171;
+  --rubric-bg: rgba(185, 28, 28, 0.15);
+  --rubric-border: rgba(248, 113, 113, 0.3);
+
+  --response-color: #7DD3FC;
+  --response-bg: rgba(2, 132, 199, 0.15);
+  --response-border: rgba(56, 189, 248, 0.3);
+
+  --posture-stand-bg: rgba(217, 119, 6, 0.2);
+  --posture-stand-text: #FDE68A;
+  --posture-kneel-bg: rgba(124, 58, 237, 0.2);
+  --posture-kneel-text: #DDD6FE;
+  --posture-sit-bg: rgba(14, 165, 233, 0.2);
+  --posture-sit-text: #BAE6FD;
+}
+
+/* Tailles de police utilisateur (Confort de lecture) */
+body.font-normal {
+  --text-base-size: 16px;
+}
+body.font-large {
+  --text-base-size: 18px;
+}
+body.font-xlarge {
+  --text-base-size: 20px;
+}
+
+/* Reset de base */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-base-size);
+  line-height: 1.6;
+  color: var(--text-main);
+  background-color: var(--bg-primary);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  user-select: auto;
+}
+
+/* Utilitaires typographiques */
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+  color: var(--text-main);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.sacred-text {
+  font-family: var(--font-serif);
+  line-height: var(--line-height-sacred);
+  letter-spacing: 0.01em;
+}
+
+/* Boutons accessibles et tactiles (>= 48px) */
+button {
+  font-family: var(--font-sans);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  transition: all 0.2s ease;
+  min-height: 44px;
+}
+
+/* Indicateur de focus clavier visible sur tous les contrôles */
+:focus-visible {
+  outline: 3px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+/* Contenu réservé aux lecteurs d'écran */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg-grad-512" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="gold-grad-512" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FCD34D"/>
+      <stop offset="100%" stop-color="#D4AF37"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg-grad-512)"/>
+  <rect x="16" y="16" width="480" height="480" rx="80" fill="none" stroke="url(#gold-grad-512)" stroke-width="4" opacity="0.6"/>
+  
+  <g transform="translate(70, 80) scale(2.65)">
+    <!-- Roof / Gable -->
+    <path d="M 70 20 L 14 65 L 126 65 Z" fill="#334155" stroke="url(#gold-grad-512)" stroke-width="3" stroke-linejoin="round"/>
+    <!-- Top Cross -->
+    <path d="M 70 2 L 70 24 M 62 10 L 78 10" stroke="url(#gold-grad-512)" stroke-width="4" stroke-linecap="round"/>
+    
+    <!-- Building Body -->
+    <rect x="24" y="65" width="92" height="65" fill="#1E293B" stroke="url(#gold-grad-512)" stroke-width="2"/>
+    
+    <!-- Central Arch / Door with Crown/Mitre -->
+    <path d="M 52 130 L 52 90 A 18 18 0 0 1 88 90 L 88 130 Z" fill="#0F172A" stroke="url(#gold-grad-512)" stroke-width="2"/>
+    <!-- Crown / Mitre -->
+    <path d="M 60 102 L 64 96 L 70 100 L 76 96 L 80 102 Z" fill="url(#gold-grad-512)"/>
+    
+    <!-- Left Window with Cross -->
+    <path d="M 32 105 L 32 82 A 6 6 0 0 1 44 82 L 44 105 Z" fill="#0F172A" stroke="url(#gold-grad-512)" stroke-width="1.5"/>
+    <path d="M 38 85 L 38 97 M 34 89 L 42 89" stroke="url(#gold-grad-512)" stroke-width="1.5" stroke-linecap="round"/>
+    
+    <!-- Right Window with Dove -->
+    <path d="M 96 105 L 96 82 A 6 6 0 0 1 108 82 L 108 105 Z" fill="#0F172A" stroke="url(#gold-grad-512)" stroke-width="1.5"/>
+    <circle cx="102" cy="91" r="3" fill="url(#gold-grad-512)"/>
+    <path d="M 99 92 Q 102 96 106 90" stroke="url(#gold-grad-512)" stroke-width="1.5" fill="none"/>
+  </g>
+</svg>

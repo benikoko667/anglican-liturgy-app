@@ -1,0 +1,479 @@
+/**
+ * Smoke test — Anglican Liturgy App
+ * Objectif : détecter les régressions de données et de rendu
+ * (ex. le bloc de la Sainte Cène qui vidait la vue entière).
+ *
+ * Usage : npm test  (ou node --test tests/)
+ */
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+import { MORNING_WORSHIP_SERVICE } from '../js/data/morning-worship.js';
+import { HOLY_COMMUNION_SERVICE } from '../js/data/holy-communion.js';
+import { DAILY_OFFICES } from '../js/data/daily-offices.js';
+import { MARRIAGE_RITE_DATA } from '../js/data/marriage-rite.js';
+import { LECTIONARY_READINGS, AFRICAN_COMMEMORATIONS, getLectionaryReading } from '../js/data/calendar-data.js';
+import { LiturgicalEngine } from '../js/liturgical-engine.js';
+import { UIRenderer, contrastText } from '../js/ui-renderer.js';
+
+const LANGUAGES = ['fr', 'en', 'sw'];
+
+// ---------- Environnement DOM minimal pour les tests de rendu ----------
+const noop = () => {};
+const styleStub = new Proxy({}, { get: () => noop });
+globalThis.localStorage = { getItem: () => null, setItem: noop, removeItem: noop };
+globalThis.document = new Proxy({
+  documentElement: { style: styleStub, setAttribute: noop },
+  querySelectorAll: () => [],
+  getElementById: () => null
+}, {
+  get: (target, key) => (key in target ? target[key] : noop)
+});
+
+// ---------- Utilitaires ----------
+function walk(value, path, visitor) {
+  if (Array.isArray(value)) {
+    value.forEach((item, i) => walk(item, `${path}[${i}]`, visitor));
+  } else if (value && typeof value === 'object') {
+    visitor(value, path);
+    for (const [key, child] of Object.entries(value)) {
+      walk(child, `${path}.${key}`, visitor);
+    }
+  }
+}
+
+// ---------- Tests de données ----------
+test('tous les textes localisés contiennent fr, en et sw', () => {
+  const datasets = {
+    MORNING_WORSHIP_SERVICE,
+    HOLY_COMMUNION_SERVICE,
+    DAILY_OFFICES,
+    MARRIAGE_RITE_DATA,
+    LECTIONARY_READINGS,
+    AFRICAN_COMMEMORATIONS
+  };
+
+  const problems = [];
+  for (const [name, data] of Object.entries(datasets)) {
+    walk(data, name, (obj, path) => {
+      const present = LANGUAGES.filter(lang => lang in obj);
+      if (present.length > 0 && present.length < 3) {
+        problems.push(`${path} → langues manquantes : ${LANGUAGES.filter(l => !present.includes(l)).join(', ')}`);
+      }
+    });
+  }
+
+  assert.deepEqual(problems, [], `Textes localisés incomplets :\n${problems.join('\n')}`);
+});
+
+test('chaque bloc de culte est rendable (structure content/dialogue valide)', () => {
+  for (const [name, service] of Object.entries({
+    MORNING_WORSHIP_SERVICE,
+    HOLY_COMMUNION_SERVICE
+  })) {
+    service.sections.forEach((section, sIndex) => {
+      (section.items || []).forEach((item, iIndex) => {
+        const path = `${name} > ${section.id} > item ${iIndex}`;
+        const isSpecial = item.isAbsolution || item.priestVariant || item.dialogue;
+        assert.ok(
+          isSpecial || (item.content && LANGUAGES.every(lang => typeof item.content[lang] === 'string' && item.content[lang].length > 0)),
+          `${path} : content.{fr,en,sw} manquant`
+        );
+      });
+    });
+  }
+});
+
+test('le bloc final de la Sainte Cène possède bien content.{fr,en,sw}', () => {
+  const lastSection = HOLY_COMMUNION_SERVICE.sections.at(-1);
+  const lastItem = lastSection.items.at(-1);
+  assert.equal(lastSection.id, 'hc_thanksgiving_blessing');
+  assert.ok(lastItem.content, 'Le dernier item doit avoir un objet content');
+  for (const lang of LANGUAGES) {
+    assert.ok(lastItem.content[lang]?.length > 0, `content.${lang} manquant`);
+  }
+});
+
+// ---------- Tests de rendu ----------
+function makeDayInfo(date) {
+  return LiturgicalEngine.getLiturgicalDayInfo(date);
+}
+
+const renderCases = [
+  { name: 'Accueil', render: (c, s, d) => UIRenderer.renderHome(c, s, d) },
+  { name: 'Calendrier', render: (c, s, d) => UIRenderer.renderCalendar(c, s, d) },
+  { name: 'Prières quotidiennes', render: (c, s, d) => UIRenderer.renderDailyOffices(c, s, d) },
+  { name: 'Mariage', render: (c, s, d) => UIRenderer.renderMarriageRite(c, s) }
+];
+
+for (const serviceId of ['morning_worship', 'holy_communion']) {
+  const service = serviceId === 'holy_communion' ? HOLY_COMMUNION_SERVICE : MORNING_WORSHIP_SERVICE;
+  renderCases.push({
+    name: `Culte ${serviceId} — continu`,
+    render: (c, s, d) => UIRenderer.renderServiceViewer(c, s, d)
+  });
+  service.sections.forEach((section, index) => {
+    renderCases.push({
+      name: `Culte ${serviceId} — étape ${index + 1}`,
+      render: (c, s, d) => UIRenderer.renderServiceViewer(c, s, d)
+    });
+  });
+}
+
+test('toutes les vues se rendent sans erreur dans les 3 langues et les 2 rôles', () => {
+  const errors = [];
+  for (const language of LANGUAGES) {
+    for (const role of ['priest', 'congregation']) {
+      for (const testCase of renderCases) {
+        for (const serviceMode of ['stepper', 'continuous']) {
+          const stepMatch = testCase.name.match(/étape (\d+)/);
+          const state = {
+            language,
+            role,
+            activeServiceId: testCase.name.includes('holy_communion') ? 'holy_communion' : 'morning_worship',
+            serviceMode,
+            activeStepIndex: stepMatch ? Number(stepMatch[1]) - 1 : 0
+          };
+          const container = { innerHTML: '' };
+          try {
+            testCase.render(container, state, makeDayInfo(new Date(2026, 10, 23)));
+            if (!container.innerHTML || container.innerHTML.length < 100) {
+              errors.push(`${testCase.name} [${language}/${role}/${serviceMode}] : rendu vide`);
+            }
+            if (container.innerHTML.includes('undefined')) {
+              errors.push(`${testCase.name} [${language}/${role}/${serviceMode}] : contenu "undefined"`);
+            }
+          } catch (error) {
+            errors.push(`${testCase.name} [${language}/${role}/${serviceMode}] : ${error.message}`);
+          }
+        }
+      }
+    }
+  }
+  assert.deepEqual(errors, [], `Erreurs de rendu :\n${errors.join('\n')}`);
+});
+
+test("l'initialisation applique l'état sauvegardé avant le premier rendu", async () => {
+  const source = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
+  const initBody = source.slice(source.indexOf('init() {'), source.indexOf('registerServiceWorker() {'));
+  assert.match(initBody, /this\.onStateChange\(appState\.getState\(\)\)/);
+  assert.match(source, /setAttribute\('lang', state\.language\)/);
+});
+
+test('les noms saisis dans le rite de mariage sont échappés', async () => {
+  const { escapeHtml } = await import('../js/app.js');
+  assert.equal(escapeHtml('<script>alert(1)</script>'), '&lt;script&gt;alert(1)&lt;/script&gt;');
+  assert.equal(escapeHtml('A & B "C"'), 'A &amp; B &quot;C&quot;');
+});
+
+test('Bootstrap (inutilisé) a été retiré et l’icône Mariage existe', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(html, /bootstrap/i);
+  assert.match(html, /fa-ring/);
+});
+
+test('un changement de thème ou de police ne déclenche pas de re-rendu', async () => {
+  const { AnglicanApp } = await import('../js/app.js');
+  const app = Object.create(AnglicanApp.prototype);
+  const base = {
+    theme: 'light', fontSize: 'normal', language: 'fr', role: 'congregation',
+    currentView: 'home', activeServiceId: null, activeStepIndex: 0,
+    serviceMode: 'stepper', simulatedDate: null
+  };
+
+  assert.equal(app.contentStateChanged(base, { ...base, theme: 'dark' }), false);
+  assert.equal(app.contentStateChanged(base, { ...base, fontSize: 'xlarge' }), false);
+  assert.equal(app.contentStateChanged(base, { ...base, language: 'en' }), true);
+  assert.equal(app.contentStateChanged(base, { ...base, role: 'priest' }), true);
+  assert.equal(app.contentStateChanged(base, { ...base, currentView: 'calendar' }), true);
+  assert.equal(app.contentStateChanged(base, { ...base, activeStepIndex: 3 }), true);
+});
+
+test('le formulaire de mariage et le rite compilé survivent à un re-rendu', async () => {
+  const { AnglicanApp } = await import('../js/app.js');
+  const originalDocument = globalThis.document;
+  const input = (id, value, type = 'text', name = '', checked = false) => ({ id, value, type, name, checked });
+  const inputs = [
+    input('groom-name', 'Pierre'),
+    input('bride-name', 'Marie'),
+    input('vows', 'autonomous_reading', 'radio', 'vows_format', true),
+    input('symbol', 'customary_symbol', 'radio', 'symbol_type', true)
+  ];
+  const form = { querySelectorAll: () => inputs };
+  const output = { innerHTML: '<p>Rite compilé</p>', style: { display: 'block' } };
+
+  globalThis.document = {
+    getElementById: (id) => ({
+      'marriage-compiler-form': form,
+      'compiled-marriage-output': output
+    }[id] || null)
+  };
+
+  try {
+    const app = Object.create(AnglicanApp.prototype);
+    const snapshot = app.captureMarriageFormState();
+    assert.equal(snapshot.fields['groom-name'], 'Pierre');
+    assert.equal(snapshot.checked['vows_format:autonomous_reading'], true);
+
+    // Simulation d'un re-rendu qui détruit les valeurs.
+    inputs[0].value = '';
+    inputs[2].checked = false;
+    output.innerHTML = '';
+
+    app.restoreMarriageFormState(snapshot);
+    assert.equal(inputs[0].value, 'Pierre');
+    assert.equal(inputs[2].checked, true);
+    assert.equal(output.innerHTML, '<p>Rite compilé</p>');
+    assert.equal(output.style.display, 'block');
+  } finally {
+    globalThis.document = originalDocument;
+  }
+});
+
+test('le scroll n’est remonté que lors d’un vrai changement de vue', async () => {
+  const source = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
+  assert.match(source, /this\.render\(\{ resetScroll: viewChanged, focusView: viewChanged && !!previous \}\)/);
+  assert.match(source, /top: resetScroll \? 0 : scrollY/);
+});
+
+test('les pastilles de couleur choisissent un texte contrasté', () => {
+  assert.equal(contrastText('#D4AF37'), '#111827'); // or canonique
+  assert.equal(contrastText('#2E7D32'), '#FFFFFF'); // vert
+  assert.equal(contrastText('#6A1B9A'), '#FFFFFF'); // violet
+  assert.equal(contrastText('#C62828'), '#FFFFFF'); // rouge
+});
+
+test('l’interface respecte les règles d’accessibilité minimales', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const components = await readFile(new URL('../css/components.css', import.meta.url), 'utf8');
+  const design = await readFile(new URL('../css/design-system.css', import.meta.url), 'utf8');
+  const app = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
+
+  // Sémantique des sélecteurs radio
+  assert.match(html, /role="radiogroup"/);
+  assert.match(html, /role="radio" aria-checked="true"/);
+  assert.doesNotMatch(html, /<main[^>]*aria-live/);
+  assert.match(html, /id="app-live-region"[^>]*aria-live="polite"/);
+  assert.match(app, /setAttribute\('aria-checked', String\(active\)\)/);
+  assert.match(app, /announceStateChange/);
+
+  // Cibles tactiles >= 44 px
+  for (const selector of ['.lang-btn', '.icon-btn', '.role-option', '.viewer-mode-btn', '.stepper-step-btn']) {
+    const rule = components.slice(components.indexOf(`${selector} {`));
+    assert.match(rule.slice(0, 400), /min-height:\s*44px/);
+  }
+
+  // Contraste du texte secondaire et du or en texte
+  assert.match(design, /--text-light:\s*#64748B/);
+  assert.match(design, /--color-gold-text:\s*#8A6D1F/);
+  assert.match(components, /\.bottom-nav-item\.active[\s\S]{0,120}var\(--color-gold-text\)/);
+});
+
+// ---------- Tests du lectionnaire triennal (Partie 10) ----------
+test('le lectionnaire propose des évangiles distincts pour A, B et C dans chaque saison', () => {
+  const seasons = ['HATUA', 'KUJA', 'KUZALIWA', 'KUFUNGA', 'PASAKA', 'PENTEKOTE', 'TRINITE'];
+  for (const season of seasons) {
+    const refs = ['A', 'B', 'C'].map(cycle =>
+      getLectionaryReading({ yearCycle: cycle, seasonCode: season }).gospel.ref
+    );
+    assert.equal(new Set(refs).size, 3, `Évangile identique pour ${season} : ${refs.join(' / ')}`);
+  }
+});
+
+test('chaque lecture du lectionnaire est complète en français, anglais et swahili', () => {
+  const fields = ['ot', 'psalm', 'epistle', 'gospel', 'verseOfDay'];
+  const problems = [];
+  for (const [cycle, seasons] of Object.entries(LECTIONARY_READINGS.cycles)) {
+    for (const [season, reading] of Object.entries(seasons)) {
+      for (const field of fields) {
+        const value = reading[field];
+        if (!value?.ref) problems.push(`${cycle}/${season}/${field}.ref manquant`);
+        for (const lang of LANGUAGES) {
+          if (typeof value?.[lang] !== 'string' || value[lang].length === 0) {
+            problems.push(`${cycle}/${season}/${field}.${lang} manquant`);
+          }
+        }
+      }
+    }
+  }
+  assert.deepEqual(problems, [], `Lectures incomplètes :\n${problems.join('\n')}`);
+});
+
+test('le sélecteur respecte le cycle, la saison et applique un repli sûr', () => {
+  const yearA = getLectionaryReading({ yearCycle: 'A', seasonCode: 'HATUA' });
+  const yearC = getLectionaryReading({ yearCycle: 'C', seasonCode: 'HATUA' });
+  assert.notEqual(yearA.gospel.ref, yearC.gospel.ref);
+
+  // L'Épiphanie (ONYESHO) réutilise les lectures de Noël.
+  assert.equal(
+    getLectionaryReading({ yearCycle: 'B', seasonCode: 'ONYESHO' }).ot.ref,
+    getLectionaryReading({ yearCycle: 'B', seasonCode: 'KUZALIWA' }).ot.ref
+  );
+
+  // Cycle ou saison inconnu : repli sur A / temps ordinaire, jamais undefined.
+  const fallback = getLectionaryReading({ yearCycle: 'Z', seasonCode: 'INCONNU' });
+  assert.equal(fallback.gospel.ref, yearA.gospel.ref);
+});
+
+test('l’accueil et le calendrier affichent les lectures du cycle courant sans undefined', () => {
+  const cases = [
+    { date: new Date(2026, 8, 20), cycle: 'A' },
+    { date: new Date(2027, 8, 19), cycle: 'B' },
+    { date: new Date(2028, 8, 17), cycle: 'C' }
+  ];
+
+  for (const { date, cycle } of cases) {
+    const dayInfo = makeDayInfo(date);
+    assert.equal(dayInfo.yearCycle, cycle, `Cycle attendu ${cycle} pour ${date}`);
+    const reading = getLectionaryReading(dayInfo);
+    const state = { language: 'fr', role: 'congregation' };
+
+    const home = { innerHTML: '' };
+    UIRenderer.renderHome(home, state, dayInfo);
+    assert.ok(home.innerHTML.includes(reading.verseOfDay.ref), `Accueil ${cycle} : verset du jour absent`);
+    assert.doesNotMatch(home.innerHTML, /undefined/, `Accueil ${cycle}`);
+
+    const calendar = { innerHTML: '' };
+    UIRenderer.renderCalendar(calendar, state, dayInfo);
+    for (const ref of [reading.ot.ref, reading.psalm.ref, reading.epistle.ref, reading.gospel.ref]) {
+      assert.ok(calendar.innerHTML.includes(ref), `Calendrier ${cycle} : ${ref} absent`);
+    }
+    assert.doesNotMatch(calendar.innerHTML, /undefined/, `Calendrier ${cycle}`);
+  }
+});
+
+// ---------- Tests du routage et de l'historique (Partie 11) ----------
+test('les liens profonds sont analysés et reconstruits sans perte', async () => {
+  const { parseRoute, buildRoute } = await import('../js/app.js');
+  const route = parseRoute('#view=service_viewer&service=holy_communion&step=4&date=2026-09-20');
+  assert.deepEqual(route, {
+    currentView: 'service_viewer',
+    activeServiceId: 'holy_communion',
+    activeStepIndex: 4,
+    simulatedDate: '2026-09-20'
+  });
+  assert.equal(
+    buildRoute({ ...route, theme: 'dark' }),
+    '#view=service_viewer&service=holy_communion&step=4&date=2026-09-20'
+  );
+
+  // Vues inconnues et valeurs invalides : ignorées (pas d'état arbitraire).
+  assert.deepEqual(parseRoute('#view=inconnu&service=%3Cscript%3E&step=-2&date=nope'), {});
+  assert.equal(buildRoute({ currentView: 'inconnu', activeServiceId: null, activeStepIndex: 0 }), '#view=home');
+});
+
+test('l’historique n’enregistre que les changements de vue ou d’étape', async () => {
+  const { AnglicanApp } = await import('../js/app.js');
+  const pushes = [];
+  const originalWindow = globalThis.window;
+  globalThis.window = {
+    location: { hash: '#view=home', pathname: '/index.html', search: '' },
+    history: { pushState: (...args) => pushes.push(args) }
+  };
+
+  try {
+    const app = Object.create(AnglicanApp.prototype);
+    const base = { currentView: 'home', activeServiceId: null, activeStepIndex: 0, simulatedDate: null };
+
+    app.syncUrl({ ...base, theme: 'light' }, { ...base, theme: 'dark' });
+    assert.equal(pushes.length, 0, 'un changement de thème ne crée pas d’entrée');
+
+    app.syncUrl(base, { ...base, currentView: 'calendar' });
+    assert.equal(pushes.length, 1);
+    assert.equal(pushes[0][2], '/index.html#view=calendar');
+
+    app.syncUrl(
+      { ...base, currentView: 'calendar' },
+      { ...base, currentView: 'service_viewer', activeServiceId: 'morning_worship' }
+    );
+    assert.equal(pushes.length, 2);
+    assert.match(pushes[1][2], /service=morning_worship/);
+  } finally {
+    globalThis.window = originalWindow;
+  }
+});
+
+test('un lien profond est ouvert au démarrage et le retour restaure la vue', async () => {
+  const { AnglicanApp } = await import('../js/app.js');
+  const { appState } = await import('../js/state.js');
+  const originalWindow = globalThis.window;
+  const originalState = { ...appState.getState() };
+  const listeners = {};
+
+  try {
+    globalThis.window = {
+      location: { hash: '#view=calendar&date=2026-09-20' },
+      addEventListener: (type, fn) => { listeners[type] = fn; },
+      history: { pushState: () => {} }
+    };
+
+    const app = Object.create(AnglicanApp.prototype);
+    app.initRouter();
+    assert.equal(appState.getState().currentView, 'calendar');
+    assert.equal(appState.getState().simulatedDate, '2026-09-20');
+
+    // L'utilisateur va à l'accueil, puis appuie sur le bouton retour Android.
+    appState.set({ currentView: 'home' });
+    globalThis.window.location.hash = '#view=calendar&date=2026-09-20';
+    assert.equal(typeof listeners.popstate, 'function');
+    listeners.popstate();
+    assert.equal(appState.getState().currentView, 'calendar');
+    assert.equal(typeof listeners.hashchange, 'function');
+  } finally {
+    appState.set(originalState);
+    globalThis.window = originalWindow;
+  }
+});
+
+test('le cache PWA est versionné et livrable (mise à jour possible)', async () => {
+  const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
+  const app = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
+
+  assert.match(sw, /CACHE_NAME\s*=\s*`anglican-liturgy-\$\{APP_VERSION\}`/);
+  assert.match(sw, /request\.mode === 'navigate'[\s\S]*networkFirst/);
+  assert.match(sw, /type === 'SKIP_WAITING'/);
+  assert.match(app, /registration\.addEventListener\('updatefound'/);
+  assert.match(app, /showUpdateBanner/);
+});
+
+// ---------- Test du moteur liturgique ----------
+test('le moteur liturgique calcule les dates canoniques', () => {
+  const easter = LiturgicalEngine.getEasterDate(2026);
+  assert.ok(easter instanceof Date, 'getEasterDate doit renvoyer une Date');
+  assert.equal(`${easter.getFullYear()}-${easter.getMonth() + 1}-${easter.getDate()}`, '2026-4-5');
+
+  const info = makeDayInfo(new Date(2026, 4, 31));
+  assert.ok(info.seasonCode, 'seasonCode doit être défini');
+  assert.ok(info.canonicalColor?.hex, 'canonicalColor.hex doit être défini');
+});
+
+test('la Sainte Trinité (31 mai 2026) n’est plus classée en Temps Ordinaire', () => {
+  const trinity = makeDayInfo(new Date(2026, 4, 31));
+  assert.equal(trinity.seasonCode, 'TRINITE');
+  assert.equal(trinity.canonicalColor.code, 'WHITE_GOLD');
+  assert.match(trinity.seasonName.fr, /Trinité/);
+
+  // La Pentecôte (24 mai) et sa semaine restent distinctes de la Trinité.
+  assert.equal(makeDayInfo(new Date(2026, 4, 24)).seasonCode, 'PENTEKOTE');
+  assert.equal(makeDayInfo(new Date(2026, 4, 24)).canonicalColor.code, 'RED');
+});
+
+test('l’Épiphanie s’arrête au Baptême du Seigneur (dimanche 11 janvier 2026)', () => {
+  assert.equal(makeDayInfo(new Date(2026, 0, 6)).seasonCode, 'ONYESHO');
+  assert.equal(makeDayInfo(new Date(2026, 0, 11)).seasonCode, 'KUZALIWA');
+  assert.equal(makeDayInfo(new Date(2026, 0, 12)).seasonCode, 'HATUA');
+  assert.equal(makeDayInfo(new Date(2026, 1, 10)).seasonCode, 'HATUA'); // avant les Cendres
+});
+
+test('la date formatée suit l’heure locale de Goma (pas de décalage UTC)', () => {
+  const info = makeDayInfo(new Date(2026, 8, 20, 23, 30));
+  assert.equal(info.formattedDateStr, '2026-09-20');
+  assert.equal(makeDayInfo(new Date(2026, 0, 3)).formattedDateStr, '2026-01-03');
+});
+
+test('le dimanche suivant la Trinité est Hatua 1', () => {
+  assert.equal(makeDayInfo(new Date(2026, 5, 7)).stepNumber, 1);
+  assert.equal(makeDayInfo(new Date(2026, 5, 14)).stepNumber, 2);
+});

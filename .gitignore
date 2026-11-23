@@ -1,0 +1,23 @@
+# Dépendances / outils locaux
+node_modules/
+.vscode/
+
+# Documents sources et rapports (non nécessaires au déploiement)
+Sources/
+*.pdf
+*.pptx
+*.docx
+
+# Système
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+npm-debug.log*
+
+# Fichiers temporaires
+*.tmp
+*.bak
+*~

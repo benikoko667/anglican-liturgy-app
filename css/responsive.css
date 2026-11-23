@@ -1,0 +1,132 @@
+/**
+ * Adaptations Responsive, Mobile & Vidéo-projection Sanctuaire
+ * Diocèse de Goma
+ */
+
+@media (max-width: 640px) {
+  .header-permanent {
+    padding: 8px 12px;
+  }
+
+  .header-emblem {
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+  }
+
+  .header-diocese {
+    font-size: 9px;
+  }
+
+  .header-parish {
+    font-size: 13px;
+  }
+
+  .lang-btn {
+    padding: 4px 8px;
+    font-size: 11px;
+    min-height: 28px;
+  }
+
+  .role-option {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .liturgical-banner {
+    margin: 12px;
+    padding: 12px 14px;
+  }
+
+  .banner-season-title {
+    font-size: 16px;
+  }
+
+  .section-container {
+    padding: 0 12px 16px 12px;
+  }
+
+  .worship-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dialogue-card {
+    padding: 14px;
+  }
+
+  .bottom-nav-item {
+    font-size: 10px;
+    padding: 4px 8px;
+    min-width: 52px;
+  }
+
+  .bottom-nav-icon {
+    font-size: 18px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .main-app-content {
+    max-width: 1080px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .liturgical-banner {
+    margin: 20px 0;
+  }
+
+  .section-container {
+    padding: 0 0 24px 0;
+  }
+}
+
+/* Mode Projecteur Église / Grand Écran Sanctuaire */
+@media screen and (min-width: 1400px) {
+  body.projector-mode {
+    --text-base-size: 24px;
+    --line-height-sacred: 2;
+  }
+
+  body.projector-mode .viewer-container {
+    max-width: 1200px;
+  }
+
+  body.projector-mode .sacred-content {
+    font-size: 32px;
+  }
+
+  body.projector-mode .rubric-box {
+    font-size: 18px;
+  }
+}
+
+/* Print Styles pour carnets liturgiques imprimables */
+@media print {
+  .header-permanent,
+  .role-bar-container,
+  .stepper-nav,
+  .stepper-controls,
+  .bottom-nav,
+  .viewer-top-toolbar {
+    display: none !important;
+  }
+
+  body {
+    background-color: #FFFFFF !important;
+    color: #000000 !important;
+  }
+
+  .dialogue-card {
+    border: none !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+    padding: 8px 0 !important;
+  }
+
+  .rubric-box {
+    color: #B91C1C !important;
+    background: none !important;
+    border-left: 2px solid #B91C1C !important;
+  }
+}
