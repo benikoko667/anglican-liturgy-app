@@ -77,6 +77,9 @@ Voir `Audit-Anglican-Liturgy-App-2026-11-10.pdf` pour l'audit technique du 10 no
 - **2026-11-23** — P2-15 corrigé : routage par hash (`#view=…&service=…&step=…`), lien profond appliqué au démarrage, `pushState` sur Navigation (avec repli `file://`), `popstate`/`hashchange` pour le bouton retour Android. 25 tests au vert.
 - **2026-11-23** — P0-3 corrigé : dépôt Git initialisé sur `main`, premier commit de l'état stabilisé, `.gitignore` en place (PDF et dossier `Sources/` exclus).
 - **2026-11-24** — Politique de traduction documentée (`docs/TRANSLATION_POLICY.md`) : formes canoniques FR/EN préservées, SW seulement si absent, extraits du lectionnaire marqués `provisoire` en attente des livres v2.
+- **2026-11-24** — Mises à jour visibles sur les appareils installés : service worker v3 puis v4, ressources de l'app servies en `network-first`, anciens caches supprimés à l'activation.
+- **2026-11-24** — Date de l'appareil suivie en temps réel (minuit local, retour d'onglet, reprise après veille) sans écraser une date simulée.
+- **2026-11-24** — Toutes les icônes d'interface (emoji, flèches, coches, pastilles) remplacées par des icônes Font Awesome 6 (`fa-solid`, `aria-hidden="true"`). Cache PWA en v4 pour diffusion immédiate.
 
 ## Licence / usage
 

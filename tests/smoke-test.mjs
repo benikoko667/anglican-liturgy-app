@@ -344,6 +344,40 @@ test('l’accueil et le calendrier affichent les lectures du cycle courant sans 
   }
 });
 
+// ---------- Icônes Font Awesome ----------
+test('toutes les icônes de l’interface utilisent Font Awesome', async () => {
+  const uiFiles = ['index.html', 'js/ui-renderer.js', 'js/app.js'];
+  // Emojis, flèches, coches, pastilles et caractères de variation Unicode.
+  const legacyGlyph = /[\u2022\u25CF\u2713\u2190-\u21FF\u2600-\u27BF\u{1F000}-\u{1FAFF}\uFE0F]/u;
+  const sources = {};
+
+  for (const file of uiFiles) {
+    const source = await readFile(new URL(`../${file}`, import.meta.url), 'utf8');
+    sources[file] = source;
+    const found = source.match(legacyGlyph);
+    assert.equal(found, null, `${file} contient encore un glyphe d’icône non Font Awesome : ${found && found[0]}`);
+    assert.match(source, /fa-solid/, `${file} doit déclarer des icônes Font Awesome`);
+  }
+
+  // Aucune balise d'icône ne doit être annoncée aux lecteurs d'écran.
+  for (const [file, source] of Object.entries(sources)) {
+    for (const tag of source.match(/<i\b[^>]*>/g) || []) {
+      assert.match(tag, /aria-hidden="true"/, `${file} : icône sans aria-hidden : ${tag}`);
+      assert.match(tag, /class="[^"]*fa-solid/, `${file} : icône sans fa-solid : ${tag}`);
+    }
+  }
+
+  const all = Object.values(sources).join('\n');
+  for (const icon of [
+    'fa-cross', 'fa-church', 'fa-calendar-days', 'fa-book-open', 'fa-wine-glass',
+    'fa-hands-praying', 'fa-sun', 'fa-moon', 'fa-scroll', 'fa-flag',
+    'fa-arrow-left', 'fa-arrow-right', 'fa-check', 'fa-ring', 'fa-shirt',
+    'fa-circle', 'fa-person', 'fa-person-praying', 'fa-chair', 'fa-minus', 'fa-plus'
+  ]) {
+    assert.ok(all.includes(icon), `Icône Font Awesome absente : ${icon}`);
+  }
+});
+
 // ---------- Politique de traduction ----------
 test('les formes canoniques FR/EN sont préservées et les brouillons identifiés', async () => {
   const morning = JSON.stringify(MORNING_WORSHIP_SERVICE);
@@ -503,7 +537,7 @@ test('le cache PWA est versionné et livrable (mise à jour possible)', async ()
   const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
   const app = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
 
-  assert.match(sw, /APP_VERSION\s*=\s*'v3'/);
+  assert.match(sw, /APP_VERSION\s*=\s*'v4'/);
   assert.match(sw, /CACHE_NAME\s*=\s*`anglican-liturgy-\$\{APP_VERSION\}`/);
   assert.match(sw, /request\.mode === 'navigate'[\s\S]*networkFirst/);
   assert.match(sw, /isSameOrigin \|\| request\.mode === 'navigate'[\s\S]*networkFirst/);

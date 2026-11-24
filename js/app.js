@@ -394,7 +394,9 @@ export class AnglicanApp {
     // Thème icône
     const themeBtn = document.getElementById('theme-toggle-btn');
     if (themeBtn) {
-      themeBtn.innerHTML = state.theme === 'dark' ? '☀️' : '🌙';
+      themeBtn.innerHTML = state.theme === 'dark'
+        ? '<i class="fa-solid fa-sun" aria-hidden="true"></i>'
+        : '<i class="fa-solid fa-moon" aria-hidden="true"></i>';
       themeBtn.setAttribute('aria-label', state.theme === 'dark' ? 'Thème clair' : 'Thème sombre');
     }
   }
@@ -613,7 +615,7 @@ export class AnglicanApp {
       <div style="background-color: var(--bg-card); border: 2px solid var(--color-canonical-gold); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-md); margin-top: 24px;">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
           <h3 style="font-size: 19px; font-weight: 800; color: var(--color-canonical-gold);">
-            💍 ${data.title[lang]} — ${groomName} & ${brideName}
+            <i class="fa-solid fa-ring" aria-hidden="true"></i> ${data.title[lang]} — ${groomName} & ${brideName}
           </h3>
           <span class="pill-tag" style="background-color: var(--color-canonical-gold); color: #111827; font-weight: 800;">${riteLabels.ready}</span>
         </div>

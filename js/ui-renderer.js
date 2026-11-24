@@ -101,12 +101,12 @@ export class UIRenderer {
         <section class="liturgical-banner ${isPriest ? 'priest-active' : ''}">
           <div class="banner-top-row">
             <div class="banner-date-badge">
-              <span>📅 ${new Intl.DateTimeFormat(lang === 'sw' ? 'sw-CD' : lang, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(dayInfo.date)}</span>
-              <span>•</span>
+              <span><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> ${new Intl.DateTimeFormat(lang === 'sw' ? 'sw-CD' : lang, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(dayInfo.date)}</span>
+              <span><i class="fa-solid fa-circle icon-separator" aria-hidden="true"></i></span>
               <span>${labels.cycleText}</span>
             </div>
             <div class="color-indicator-pill" style="background-color: ${color.hex}; color: ${contrastText(color.hex)};">
-              <span>●</span>
+              <span><i class="fa-solid fa-circle" aria-hidden="true"></i></span>
               <span>${color.name[lang]}</span>
             </div>
           </div>
@@ -115,14 +115,14 @@ export class UIRenderer {
 
           ${isPriest ? `
             <div class="banner-priest-ornament">
-              <span>🎽</span>
+              <span><i class="fa-solid fa-shirt" aria-hidden="true"></i></span>
               <span><strong>${labels.ornamentNotice}</strong> ${color.ornament[lang]}</span>
             </div>
           ` : ''}
 
           ${dayInfo.commemoration ? `
             <div class="banner-commemoration-alert">
-              <span>✝️</span>
+              <span><i class="fa-solid fa-cross" aria-hidden="true"></i></span>
               <span><strong>${labels.africanFeastNotice}</strong> ${dayInfo.commemoration.title[lang]}</span>
             </div>
           ` : ''}
@@ -137,7 +137,7 @@ export class UIRenderer {
         <section class="section-container">
           <div class="section-header">
             <h3 class="section-title">
-              <span>⛪</span>
+              <span><i class="fa-solid fa-church" aria-hidden="true"></i></span>
               <span>${labels.sundayServices}</span>
             </h3>
           </div>
@@ -147,7 +147,7 @@ export class UIRenderer {
             <div class="worship-card" data-service="morning_worship">
               <div>
                 <div class="card-top">
-                  <div class="card-icon">📖</div>
+                  <div class="card-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></div>
                   <span class="card-badge">${lang === 'sw' ? 'Neno' : 'Parole'}</span>
                 </div>
                 <h4 class="card-title">${labels.morningWorship}</h4>
@@ -160,7 +160,7 @@ export class UIRenderer {
               </div>
               <button class="card-btn" data-action="open-service" data-id="morning_worship">
                 <span>${labels.startWorship}</span>
-                <span>→</span>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
               </button>
             </div>
 
@@ -168,7 +168,7 @@ export class UIRenderer {
             <div class="worship-card" data-service="holy_communion">
               <div>
                 <div class="card-top">
-                  <div class="card-icon">🍷</div>
+                  <div class="card-icon"><i class="fa-solid fa-wine-glass" aria-hidden="true"></i></div>
                   <span class="card-badge">${lang === 'sw' ? 'Ekaristi' : 'Eucharistie'}</span>
                 </div>
                 <h4 class="card-title">${labels.holyCommunion}</h4>
@@ -181,7 +181,7 @@ export class UIRenderer {
               </div>
               <button class="card-btn" data-action="open-service" data-id="holy_communion">
                 <span>${labels.startWorship}</span>
-                <span>→</span>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
               </button>
             </div>
           </div>
@@ -191,26 +191,26 @@ export class UIRenderer {
         <section class="section-container">
           <div class="section-header">
             <h3 class="section-title">
-              <span>🙏</span>
+              <span><i class="fa-solid fa-hands-praying" aria-hidden="true"></i></span>
               <span>${labels.dailySection}</span>
             </h3>
           </div>
 
           <div class="pills-scroll-row">
             <button class="quick-action-pill" data-action="open-daily" data-office="morning">
-              <span>☀️</span>
+              <i class="fa-solid fa-sun" aria-hidden="true"></i>
               <span>${labels.morningPrayer}</span>
             </button>
             <button class="quick-action-pill" data-action="open-daily" data-office="evening">
-              <span>🌙</span>
+              <i class="fa-solid fa-moon" aria-hidden="true"></i>
               <span>${labels.eveningPrayer}</span>
             </button>
             <button class="quick-action-pill" data-action="nav" data-view="calendar">
-              <span>📜</span>
+              <i class="fa-solid fa-scroll" aria-hidden="true"></i>
               <span>${labels.lectionary}</span>
             </button>
             <button class="quick-action-pill" data-action="open-daily" data-office="litanies">
-              <span>🇨🇩</span>
+              <i class="fa-solid fa-flag" aria-hidden="true"></i>
               <span>${labels.litaniesRdc}</span>
             </button>
           </div>
@@ -237,9 +237,9 @@ export class UIRenderer {
         back: 'Retour à l\'Accueil',
         stepperMode: 'Étape par étape',
         continuousMode: 'Déroulement continu',
-        prev: '← Section précédente',
-        next: 'Section suivante →',
-        finish: 'Terminer le Culte ✓',
+        prev: 'Section précédente',
+        next: 'Section suivante',
+        finish: 'Terminer le Culte',
         postureStand: 'Debout (Stand)',
         postureKneel: 'À genoux (Kneel)',
         postureSit: 'Assis (Sit)',
@@ -252,9 +252,9 @@ export class UIRenderer {
         back: 'Back to Home',
         stepperMode: 'Step-by-step',
         continuousMode: 'Continuous flow',
-        prev: '← Previous section',
-        next: 'Next section →',
-        finish: 'Conclude Service ✓',
+        prev: 'Previous section',
+        next: 'Next section',
+        finish: 'Conclude Service',
         postureStand: 'People Stand',
         postureKneel: 'People Kneel',
         postureSit: 'People Sit',
@@ -267,9 +267,9 @@ export class UIRenderer {
         back: 'Rudi Mwanzo',
         stepperMode: 'Hatua kwa hatua',
         continuousMode: 'Mfululizo wote',
-        prev: '← Sehemu iliyotangulia',
-        next: 'Sehemu inayofuata →',
-        finish: 'Kuhitimisha Ibada ✓',
+        prev: 'Sehemu iliyotangulia',
+        next: 'Sehemu inayofuata',
+        finish: 'Kuhitimisha Ibada',
         postureStand: 'Simameni (Stand)',
         postureKneel: 'Pigeni magoti (Kneel)',
         postureSit: 'Kaeni chini (Sit)',
@@ -283,11 +283,11 @@ export class UIRenderer {
     // Posture mapping
     const getPostureHtml = (posture) => {
       if (posture === 'STAND') {
-        return `<span class="posture-badge posture-stand">🧍 ${labels.postureStand}</span>`;
+        return `<span class="posture-badge posture-stand"><i class="fa-solid fa-person" aria-hidden="true"></i> ${labels.postureStand}</span>`;
       } else if (posture === 'KNEEL') {
-        return `<span class="posture-badge posture-kneel">🧎 ${labels.postureKneel}</span>`;
+        return `<span class="posture-badge posture-kneel"><i class="fa-solid fa-person-praying" aria-hidden="true"></i> ${labels.postureKneel}</span>`;
       } else if (posture === 'SIT') {
-        return `<span class="posture-badge posture-sit">🪑 ${labels.postureSit}</span>`;
+        return `<span class="posture-badge posture-sit"><i class="fa-solid fa-chair" aria-hidden="true"></i> ${labels.postureSit}</span>`;
       }
       return '';
     };
@@ -305,7 +305,7 @@ export class UIRenderer {
         if (item.rubric) {
           html += `
             <div class="rubric-box ${item.roleSpecific || item.speaker === 'PRIEST' ? 'priest-only' : ''}">
-              <span>✝️ <em>${getText(item.rubric, lang)}</em></span>
+              <span><i class="fa-solid fa-cross" aria-hidden="true"></i> <em>${getText(item.rubric, lang)}</em></span>
             </div>
           `;
         }
@@ -380,7 +380,7 @@ export class UIRenderer {
         <!-- Barre d'outils supérieure -->
         <div class="viewer-top-toolbar">
           <button class="back-to-home-btn" data-action="nav" data-view="home">
-            <span>←</span>
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
             <span>${labels.back}</span>
           </button>
 
@@ -420,11 +420,13 @@ export class UIRenderer {
 
             <div class="stepper-controls">
               <button class="nav-step-btn" data-action="prev-step" ${activeStep === 0 ? 'disabled' : ''}>
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
                 <span>${labels.prev}</span>
               </button>
               <span style="font-size: 13px; font-weight: 700; color: var(--text-muted);">${activeStep + 1} / ${totalSteps}</span>
               <button class="nav-step-btn" data-action="next-step" ${activeStep === totalSteps - 1 ? 'data-finish="true"' : ''}>
                 <span>${activeStep === totalSteps - 1 ? labels.finish : labels.next}</span>
+                <i class="fa-solid ${activeStep === totalSteps - 1 ? 'fa-check' : 'fa-arrow-right'}" aria-hidden="true"></i>
               </button>
             </div>
           </div>
@@ -467,7 +469,7 @@ export class UIRenderer {
       <div class="viewer-container">
         <div class="viewer-top-toolbar">
           <button class="back-to-home-btn" data-action="nav" data-view="home">
-            <span>←</span>
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
             <span>${lang === 'sw' ? 'Rudi Mwanzo' : (lang === 'en' ? 'Back' : 'Retour')}</span>
           </button>
 
@@ -549,7 +551,7 @@ export class UIRenderer {
         customSymbol: 'Symbole coutumier local béni',
         groomName: 'Nom du Marié (Bwana Arusi) :',
         brideName: 'Nom de la Mariée (Bibi Arusi) :',
-        compileBtn: 'Compiler le Rite de Mariage 💍',
+        compileBtn: 'Compiler le Rite de Mariage',
         compiledTitle: 'Rite de Mariage Personnalisé & Compilé'
       },
       en: {
@@ -566,7 +568,7 @@ export class UIRenderer {
         customSymbol: 'Blessed customary local token',
         groomName: 'Groom’s Name:',
         brideName: 'Bride’s Name:',
-        compileBtn: 'Compile Marriage Rite 💍',
+        compileBtn: 'Compile Marriage Rite',
         compiledTitle: 'Compiled Personalized Marriage Rite'
       },
       sw: {
@@ -583,7 +585,7 @@ export class UIRenderer {
         customSymbol: 'Alama ya kimila iliyowekwa wakfu',
         groomName: 'Jina la Bwana Arusi:',
         brideName: 'Jina la Bibi Arusi:',
-        compileBtn: 'Tengeneza Ibada ya Ndoa 💍',
+        compileBtn: 'Tengeneza Ibada ya Ndoa',
         compiledTitle: 'Mpangilio Kamili wa Ibada ya Ndoa'
       }
     }[lang];
@@ -592,7 +594,7 @@ export class UIRenderer {
       <div class="viewer-container">
         <div class="viewer-top-toolbar">
           <button class="back-to-home-btn" data-action="nav" data-view="home">
-            <span>←</span>
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
             <span>${lang === 'sw' ? 'Rudi Mwanzo' : (lang === 'en' ? 'Back' : 'Retour')}</span>
           </button>
         </div>
@@ -621,11 +623,11 @@ export class UIRenderer {
                 <h4 class="marriage-section-title">${labels.reqFields}</h4>
                 <label class="marriage-option-label">
                   <input type="checkbox" checked disabled />
-                  <span><strong>✓</strong> ${labels.consentCheck}</span>
+                  <span><i class="fa-solid fa-check" aria-hidden="true"></i> ${labels.consentCheck}</span>
                 </label>
                 <label class="marriage-option-label">
                   <input type="checkbox" checked disabled />
-                  <span><strong>✓</strong> ${labels.vowsCheck}</span>
+                  <span><i class="fa-solid fa-check" aria-hidden="true"></i> ${labels.vowsCheck}</span>
                 </label>
               </div>
 
@@ -654,7 +656,9 @@ export class UIRenderer {
               </div>
             </div>
 
-            <button type="submit" class="compile-marriage-btn">${labels.compileBtn}</button>
+            <button type="submit" class="compile-marriage-btn">
+              <i class="fa-solid fa-ring" aria-hidden="true"></i> ${labels.compileBtn}
+            </button>
           </form>
         </div>
 
@@ -698,7 +702,7 @@ export class UIRenderer {
       <div class="viewer-container">
         <div class="viewer-top-toolbar">
           <button class="back-to-home-btn" data-action="nav" data-view="home">
-            <span>←</span>
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
             <span>${lang === 'sw' ? 'Rudi Mwanzo' : (lang === 'en' ? 'Back' : 'Retour')}</span>
           </button>
         </div>
@@ -712,11 +716,11 @@ export class UIRenderer {
         <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; margin-bottom: 20px;">
           <div style="font-size: 13px; font-weight: 700; margin-bottom: 10px;">${labels.simulateNotice}</div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button class="quick-action-pill" data-action="simulate-date" data-date="2026-09-20">🟢 Temps Ordinaire (Hatua)</button>
-            <button class="quick-action-pill" data-action="simulate-date" data-date="2026-03-15">🟣 Carême (Kufunga)</button>
-            <button class="quick-action-pill" data-action="simulate-date" data-date="2026-04-05">🟡 Pâques (Pasaka)</button>
-            <button class="quick-action-pill" data-action="simulate-date" data-date="2026-05-24">🔴 Pentecôte (Pentekote)</button>
-            <button class="quick-action-pill" data-action="simulate-date" data-date="2026-02-16">🔴 St Janani Luwum</button>
+            <button class="quick-action-pill" data-action="simulate-date" data-date="2026-09-20"><i class="fa-solid fa-circle" style="color:#16A34A" aria-hidden="true"></i> Temps Ordinaire (Hatua)</button>
+            <button class="quick-action-pill" data-action="simulate-date" data-date="2026-03-15"><i class="fa-solid fa-circle" style="color:#7E22CE" aria-hidden="true"></i> Carême (Kufunga)</button>
+            <button class="quick-action-pill" data-action="simulate-date" data-date="2026-04-05"><i class="fa-solid fa-circle" style="color:#D4AF37" aria-hidden="true"></i> Pâques (Pasaka)</button>
+            <button class="quick-action-pill" data-action="simulate-date" data-date="2026-05-24"><i class="fa-solid fa-circle" style="color:#C62828" aria-hidden="true"></i> Pentecôte (Pentekote)</button>
+            <button class="quick-action-pill" data-action="simulate-date" data-date="2026-02-16"><i class="fa-solid fa-circle" style="color:#C62828" aria-hidden="true"></i> St Janani Luwum</button>
           </div>
         </div>
 

@@ -2,16 +2,16 @@
  * Service Worker Offline-First — Diocèse Anglican de Goma
  * 100% Hors-Ligne pour les paroisses du Nord-Kivu et de la RDC
  *
- * Stratégie (v3) :
+ * Stratégie (v4) :
  *  - Ressources de l'app (HTML, CSS, JS, icônes locales) : network-first.
  *    Cela garantit que chaque correction est visible dès qu'elle est publiée :
  *    aucun CSS/JS périmé ne peut rester bloqué dans un cache cache-first.
  *  - CDN (polices, Font Awesome) : stale-while-revalidate.
- *  - Repli intégral sur le cache en cas de perte réseau → offline conservé.
+ *  - Repli intégral sur le cache en cas de perte réseau, offline conservé.
  *  - Le nom du cache est versionné : chaque release supprime l'ancien cache.
  */
 
-const APP_VERSION = 'v3';
+const APP_VERSION = 'v4';
 const CACHE_NAME = `anglican-liturgy-${APP_VERSION}`;
 
 const STATIC_ASSETS = [
