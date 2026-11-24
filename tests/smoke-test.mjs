@@ -344,6 +344,48 @@ test('l’accueil et le calendrier affichent les lectures du cycle courant sans 
   }
 });
 
+// ---------- Suivi de la date de l'appareil ----------
+test('l’application recalcule la liturgie quand la date de l’appareil change', async () => {
+  const { AnglicanApp } = await import('../js/app.js');
+  const { appState } = await import('../js/state.js');
+  const app = Object.create(AnglicanApp.prototype);
+
+  assert.equal(app.localDateKey(new Date(2026, 0, 5, 23, 30)), '2026-01-05');
+
+  const originalState = { ...appState.getState() };
+  let renders = 0;
+  app.render = () => { renders += 1; };
+  app.announceDateChange = () => {};
+  app.todayKey = '2000-01-01';
+
+  try {
+    appState.set({ simulatedDate: null });
+    assert.equal(app.checkDeviceDate(), true);
+    assert.equal(renders, 1, 'un nouveau jour doit déclencher un rendu');
+    assert.equal(app.todayKey, app.localDateKey(new Date()));
+
+    assert.equal(app.checkDeviceDate(), false, 'le même jour ne déclenche rien');
+    assert.equal(renders, 1);
+
+    // Une simulation depuis le calendrier ne doit pas être écrasée à minuit.
+    appState.set({ simulatedDate: '2026-09-20' });
+    app.todayKey = '2000-01-01';
+    assert.equal(app.checkDeviceDate(), true);
+    assert.equal(renders, 1);
+  } finally {
+    appState.set(originalState);
+  }
+});
+
+test('le suivi de date est actif au démarrage et couvre minuit + retour d’onglet', async () => {
+  const source = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
+  assert.match(source, /this\.watchDeviceDate\(\)/);
+  assert.match(source, /visibilitychange/);
+  assert.match(source, /window\.addEventListener\('focus'/);
+  assert.match(source, /setTimeout\(\(\) => \{[\s\S]*checkDeviceDate/);
+  assert.match(source, /getCurrentDate\(\)[\s\S]*simulatedDate[\s\S]*new Date\(\)/);
+});
+
 // ---------- Tests du routage et de l'historique (Partie 11) ----------
 test('les liens profonds sont analysés et reconstruits sans perte', async () => {
   const { parseRoute, buildRoute } = await import('../js/app.js');

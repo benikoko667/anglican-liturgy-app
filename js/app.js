@@ -80,7 +80,10 @@ export class AnglicanApp {
     // 4. Attacher la délégation globale des événements d'interface
     this.attachEventListeners();
 
-    // 5. Appliquer l'état sauvegardé (thème, police, rôle, langue) puis premier rendu.
+    // 5. Suivre la date de l'appareil (minuit local, retour d'onglet)
+    this.watchDeviceDate();
+
+    // 6. Appliquer l'état sauvegardé (thème, police, rôle, langue) puis premier rendu.
     //    onStateChange() synchronise les contrôles du header et le document avant de rendre la vue.
     this.onStateChange(appState.getState());
   }
@@ -199,6 +202,70 @@ export class AnglicanApp {
       return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
     }
     return new Date();
+  }
+
+  /** Date locale de l'appareil au format YYYY-MM-DD (jamais de décalage UTC). */
+  localDateKey(date) {
+    return [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, '0'),
+      String(date.getDate()).padStart(2, '0')
+    ].join('-');
+  }
+
+  /**
+   * L'app suit la date de l'appareil : détection du passage à minuit et
+   * reprise après veille / changement d'onglet (les timers sont gelés alors).
+   */
+  watchDeviceDate() {
+    if (typeof window === 'undefined') return;
+    this.todayKey = this.localDateKey(new Date());
+
+    const check = () => this.checkDeviceDate();
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('focus', check);
+    this.scheduleMidnightCheck();
+  }
+
+  /** Reprogramme une vérification juste après minuit (heure locale). */
+  scheduleMidnightCheck() {
+    const now = new Date();
+    const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 2);
+    const delay = Math.max(1000, nextMidnight.getTime() - now.getTime());
+
+    if (this.midnightTimer) clearTimeout(this.midnightTimer);
+    this.midnightTimer = setTimeout(() => {
+      this.checkDeviceDate();
+      this.scheduleMidnightCheck();
+    }, delay);
+    // Ne pas maintenir le processus de test en vie pendant la nuit.
+    if (typeof this.midnightTimer.unref === 'function') this.midnightTimer.unref();
+  }
+
+  /** Recalcule la liturgie si le jour de l'appareil a changé. */
+  checkDeviceDate() {
+    const key = this.localDateKey(new Date());
+    if (key === this.todayKey) return false;
+    this.todayKey = key;
+
+    // Une date simulée depuis le calendrier reste active jusqu'à nouvelle action.
+    if (appState.getState().simulatedDate) return true;
+
+    this.render({ resetScroll: false });
+    this.announceDateChange();
+    return true;
+  }
+
+  /** Annonce le nouveau jour aux lecteurs d'écran. */
+  announceDateChange() {
+    const region = document.getElementById('app-live-region');
+    if (!region) return;
+    const dict = {
+      fr: 'Date liturgique mise à jour',
+      en: 'Liturgical date updated',
+      sw: 'Tarehe ya liturjia imesasishwa'
+    };
+    region.textContent = dict[appState.getState().language] || dict.fr;
   }
 
   onStateChange(state) {
