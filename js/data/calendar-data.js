@@ -194,8 +194,13 @@ export const CANTICLES_ROTATION = {
   }
 };
 
-/** Construit une lecture localisée (référence + français, anglais, swahili). */
-const v = (ref, fr, en, sw) => ({ ref, fr, en, sw });
+/**
+ * Construit une lecture localisée (référence + français, anglais, swahili).
+ * Les extraits ci-dessous sont rédigés pour l'aperçu : ils sont marqués
+ * « provisoires » et seront remplacés par les textes officiels des livres
+ * FR/EN fournis en v2. Voir docs/TRANSLATION_POLICY.md.
+ */
+const v = (ref, fr, en, sw, provenance = 'provisoire') => ({ ref, fr, en, sw, provenance });
 
 /**
  * Lectionnaire triennal pour la Sainte Cène — années A, B et C.
@@ -216,7 +221,7 @@ export const LECTIONARY_READINGS = {
       KUJA: {
         ot: v('Ésaïe 2:1-5', 'Il arrivera, dans la suite des temps, que la maison du Seigneur sera fondée sur le sommet des montagnes.', 'In days to come the house of the Lord shall be established as the highest of the mountains.', 'Siku za mbele nyumba ya Bwana itasimama juu ya milima yote.'),
         psalm: v('Psaume 122', 'Je me suis réjoui de ce qu’on m’a dit : Nous irons à la maison du Seigneur.', 'I was glad when they said to me, “Let us go to the house of the Lord.”', 'Nalifurahi waliponiambia: “Twende nyumbani kwa Bwana.”'),
-        epistle: v('Romains 13:11-14', 'L’heure est déjàvenue de vous réveiller du sommeil.', 'It is now the moment for you to wake from sleep.', 'Sasa ni wakati wa kuamka usingizini.'),
+        epistle: v('Romains 13:11-14', 'L’heure est déjà venue de vous réveiller du sommeil.', 'It is now the moment for you to wake from sleep.', 'Sasa ni wakati wa kuamka usingizini.'),
         gospel: v('Matthieu 24:36-44', 'Veillez donc, puisque vous ne savez ni le jour ni l’heure.', 'Keep awake therefore, for you do not know on what day your Lord is coming.', 'Kesheni basi, kwa kuwa hamjui siku wala saa.'),
         verseOfDay: v('Matthieu 24:42', 'Veillez donc, car vous ne savez pas à quelle heure votre Seigneur viendra.', 'Keep awake, for you do not know at what hour your Lord is coming.', 'Kesheni, kwa kuwa hamjui saa atakayokuja Bwana wenu.')
       },

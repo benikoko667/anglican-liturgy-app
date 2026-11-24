@@ -10,6 +10,10 @@ Application liturgique anglicane **trilingue** (Français / English / Kiswahili)
 - Rite du mariage avec symboles coutumiers congolais
 - PWA : fonctionnement hors-ligne, thème jour / sanctuaire nocturne, 3 tailles de police
 
+## Politique de traduction
+
+Les textes **français et anglais** sont reproduits dans leur forme canonique issue des livres de prière : aucune traduction mot à mot et aucune modernisation des formes anciennes (*which art*, *thy*, *Notre Père qui es aux cieux*…). Le **swahili** n'est rédigé que pour les étapes absentes des éditions FR et EN. Les extraits du lectionnaire encore provisoires sont marqués `provenance: 'provisoire'` et seront remplacés par les ouvrages complets livrés en v2. Règles détaillées : `docs/TRANSLATION_POLICY.md`.
+
 ## Architecture
 
 Application **statique**, sans framework ni build : modules ES natifs.
@@ -72,6 +76,7 @@ Voir `Audit-Anglican-Liturgy-App-2026-11-10.pdf` pour l'audit technique du 10 no
 - **2026-11-23** — P1-9 corrigé : vrai lectionnaire triennal A/B/C × 7 saisons (FR/EN/SW), sélecteur `getLectionaryReading()` avec repli sûr, accueil et calendrier affichent les lectures du cycle courant. 22 tests au vert.
 - **2026-11-23** — P2-15 corrigé : routage par hash (`#view=…&service=…&step=…`), lien profond appliqué au démarrage, `pushState` sur Navigation (avec repli `file://`), `popstate`/`hashchange` pour le bouton retour Android. 25 tests au vert.
 - **2026-11-23** — P0-3 corrigé : dépôt Git initialisé sur `main`, premier commit de l'état stabilisé, `.gitignore` en place (PDF et dossier `Sources/` exclus).
+- **2026-11-24** — Politique de traduction documentée (`docs/TRANSLATION_POLICY.md`) : formes canoniques FR/EN préservées, SW seulement si absent, extraits du lectionnaire marqués `provisoire` en attente des livres v2.
 
 ## Licence / usage
 

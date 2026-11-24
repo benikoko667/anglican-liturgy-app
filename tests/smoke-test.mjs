@@ -344,6 +344,36 @@ test('l’accueil et le calendrier affichent les lectures du cycle courant sans 
   }
 });
 
+// ---------- Politique de traduction ----------
+test('les formes canoniques FR/EN sont préservées et les brouillons identifiés', async () => {
+  const morning = JSON.stringify(MORNING_WORSHIP_SERVICE);
+  for (const phrase of [
+    'Notre Père qui es aux cieux',
+    'Our Father, who art in heaven',
+    'Je crois en Dieu, le Père tout-puissant',
+    'I believe in God the Father Almighty',
+    'Gloire à Dieu au plus haut des cieux'
+  ]) {
+    assert.ok(morning.includes(phrase), `Forme canonique absente : ${phrase}`);
+  }
+
+  for (const seasons of Object.values(LECTIONARY_READINGS.cycles)) {
+    for (const reading of Object.values(seasons)) {
+      for (const field of ['ot', 'psalm', 'epistle', 'gospel', 'verseOfDay']) {
+        assert.equal(
+          reading[field].provenance,
+          'provisoire',
+          `${field} doit rester identifié comme provisoire avant les livres v2`
+        );
+      }
+    }
+  }
+
+  const policy = await readFile(new URL('../docs/TRANSLATION_POLICY.md', import.meta.url), 'utf8');
+  assert.match(policy, /mot à mot/);
+  assert.match(policy, /provisoire/);
+});
+
 // ---------- Suivi de la date de l'appareil ----------
 test('l’application recalcule la liturgie quand la date de l’appareil change', async () => {
   const { AnglicanApp } = await import('../js/app.js');
