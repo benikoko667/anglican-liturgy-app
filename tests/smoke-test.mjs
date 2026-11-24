@@ -431,8 +431,12 @@ test('le cache PWA est versionné et livrable (mise à jour possible)', async ()
   const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
   const app = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
 
+  assert.match(sw, /APP_VERSION\s*=\s*'v3'/);
   assert.match(sw, /CACHE_NAME\s*=\s*`anglican-liturgy-\$\{APP_VERSION\}`/);
   assert.match(sw, /request\.mode === 'navigate'[\s\S]*networkFirst/);
+  assert.match(sw, /isSameOrigin \|\| request\.mode === 'navigate'[\s\S]*networkFirst/);
+  assert.match(sw, /staleWhileRevalidate/);
+  assert.doesNotMatch(sw, /async function cacheFirst/);
   assert.match(sw, /type === 'SKIP_WAITING'/);
   assert.match(app, /registration\.addEventListener\('updatefound'/);
   assert.match(app, /showUpdateBanner/);

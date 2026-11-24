@@ -2,14 +2,16 @@
  * Service Worker Offline-First — Diocèse Anglican de Goma
  * 100% Hors-Ligne pour les paroisses du Nord-Kivu et de la RDC
  *
- * Stratégie :
- *  - Navigation (HTML) : network-first, repli sur le cache. Les corrections sont livrées.
- *  - Assets statiques  : cache-first, avec mise en cache à la volée (runtime cache).
- *  - CDN (polices, icônes) : stale-while-revalidate pour rester hors-ligne.
- *  - Le nom du cache est versionné : chaque release remplace l'ancienne automatiquement.
+ * Stratégie (v3) :
+ *  - Ressources de l'app (HTML, CSS, JS, icônes locales) : network-first.
+ *    Cela garantit que chaque correction est visible dès qu'elle est publiée :
+ *    aucun CSS/JS périmé ne peut rester bloqué dans un cache cache-first.
+ *  - CDN (polices, Font Awesome) : stale-while-revalidate.
+ *  - Repli intégral sur le cache en cas de perte réseau → offline conservé.
+ *  - Le nom du cache est versionné : chaque release supprime l'ancien cache.
  */
 
-const APP_VERSION = 'v2';
+const APP_VERSION = 'v3';
 const CACHE_NAME = `anglican-liturgy-${APP_VERSION}`;
 
 const STATIC_ASSETS = [
@@ -67,7 +69,20 @@ async function notifyClients(message) {
   clients.forEach((client) => client.postMessage(message));
 }
 
-/** Navigation : réseau d'abord, cache en repli (et mise à jour du cache). */
+function offlineResponse(request) {
+  if (request.mode === 'navigate') {
+    return new Response(
+      '<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><title>Hors ligne</title>' +
+      '<body style="font-family:sans-serif;text-align:center;padding:3rem">' +
+      '<h1>Application indisponible hors ligne</h1>' +
+      '<p>Veuillez vous connecter une fois pour télécharger la liturgie.</p></body></html>',
+      { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+    );
+  }
+  return new Response('', { status: 503, statusText: 'Ressource indisponible hors ligne' });
+}
+
+/** Ressources de l'app : réseau d'abord (modifications visibles), cache en repli. */
 async function networkFirst(event) {
   try {
     const response = await fetch(event.request);
@@ -77,51 +92,53 @@ async function networkFirst(event) {
     }
     return response;
   } catch (error) {
-    const cached = await caches.match(event.request) || await caches.match('./index.html');
+    const cached = await caches.match(event.request);
     if (cached) return cached;
-    return new Response(
-      '<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><title>Hors ligne</title>' +
-      '<body style="font-family:sans-serif;text-align:center;padding:3rem">' +
-      '<h1>Application indisponible hors ligne</h1>' +
-      '<p>Veuillez vous connecter une fois pour télécharger la liturgie.</p></body></html>',
-      { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-    );
+    if (event.request.mode === 'navigate') {
+      const shell = await caches.match('./index.html');
+      if (shell) return shell;
+    }
+    return offlineResponse(event.request);
   }
 }
 
-/** Assets : cache d'abord, réseau en repli avec mise en cache à la volée. */
-async function cacheFirst(event) {
+/** CDN : on sert le cache immédiatement puis on le rafraîchit en arrière-plan. */
+async function staleWhileRevalidate(event) {
   const cached = await caches.match(event.request);
-  if (cached) return cached;
+  const updated = fetch(event.request)
+    .then((response) => {
+      if (response && (response.ok || response.type === 'opaque')) {
+        const copy = response.clone();
+        // Écriture en arrière-plan : la réponse n'attend pas le cache.
+        caches.open(CACHE_NAME)
+          .then(cache => cache.put(event.request, copy))
+          .catch(() => {});
+      }
+      return response;
+    })
+    .catch(() => null);
 
-  try {
-    const response = await fetch(event.request);
-    // Les réponses opaques (CDN sans CORS) peuvent aussi être mises en cache.
-    if (response && (response.ok || response.type === 'opaque')) {
-      const cache = await caches.open(CACHE_NAME);
-      cache.put(event.request, response.clone());
-    }
-    return response;
-  } catch (error) {
-    return new Response('', { status: 503, statusText: 'Ressource indisponible hors ligne' });
-  }
+  if (cached) return cached;
+  return (await updated) || offlineResponse(event.request);
 }
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
 
-  if (request.mode === 'navigate') {
+  let isSameOrigin = false;
+  try {
+    isSameOrigin = new URL(request.url).origin === self.location.origin;
+  } catch (error) {
+    isSameOrigin = request.url.startsWith('./');
+  }
+
+  // Tout ce qui appartient à l'app passe en réseau prioritaire : plus jamais
+  // d'ancien CSS/JS servi depuis le cache alors que le HTML a été mis à jour.
+  if (isSameOrigin || request.mode === 'navigate') {
     event.respondWith(networkFirst(event));
     return;
   }
 
-  // Polices et icônes CDN : réseau d'abord avec repli cache (stale-while-revalidate).
-  const isCdn = /fonts\.(googleapis|gstatic)\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net/.test(request.url);
-  if (isCdn) {
-    event.respondWith(cacheFirst(event));
-    return;
-  }
-
-  event.respondWith(cacheFirst(event));
+  event.respondWith(staleWhileRevalidate(event));
 });
