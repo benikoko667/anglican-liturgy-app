@@ -4,6 +4,8 @@
  * Diocèse de Goma
  */
 
+import { CANONICAL_PRAYERS as CANON } from './canonical-prayers.js';
+
 export const DAILY_OFFICES = {
   morning: {
     id: 'office_morning',
@@ -29,8 +31,7 @@ export const DAILY_OFFICES = {
         title: { fr: 'Examen de Conscience & Confession', en: 'Morning Confession', sw: 'Kukiri Zambi kwa Asubui' },
         posture: 'KNEEL',
         content: {
-          fr: 'Seigneur notre Dieu, nous venons devant toi en ce commencement de jour. Nous te confessons nos manquements, nos doutes et nos faiblesses. Purifie nos pensées et oriente nos pas selon ta volonté sainte. Par Jésus-Christ notre Seigneur. Amen.',
-          en: 'Lord our God, we come before you at the dawning of this day. We confess our shortcomings, doubts, and infirmities. Cleanse our minds and direct our paths in accordance with your holy will. Through Jesus Christ our Lord. Amen.',
+          ...CANON.confessionPeople,
           sw: 'Bwana Mungu wetu, tunakuja mbele yako mapema asubuhi ya leo. Tunatubu makosa yetu, mashaka na unyonge wetu. Takasa fikra zetu na uongoze hatua zetu kwa mapenzi yako matakatifu. Kwa njia ya Yesu Kristo Bwana wetu. Amina.'
         }
       },

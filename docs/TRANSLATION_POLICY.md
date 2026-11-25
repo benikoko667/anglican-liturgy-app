@@ -6,18 +6,55 @@ Le français et l'anglais sont les **langues sources canoniques** de cette appli
 Le swahili est une **traduction de travail**, jamais une source.
 
 1. **Ne jamais traduire mot à mot** d'une langue vers l'autre. Une traduction
-   littérale produit des formules qui ne sont pas employées par l'Église.
-2. **Respecter les formes originales** des textes présents dans les livres de
-   prière (Notre Père, Symboles, Gloria, Kyrie, collectes, bénédictions,
-   répons de l'assemblée…). Cela inclut les tournures anciennes :
-   *which art*, *thy*, *thee*, *sitteth*, *the quick and the dead*,
-   *Notre Père qui es aux cieux*, etc. **Ne pas les moderniser.**
-3. **Ne traduire qu'une étape absente** des éditions FR et EN. Si un texte
-   existe dans l'un des deux livres, on le recopie tel quel ; on ne le réécrit
-   pas et on ne l'invente pas.
-4. **Signaler l'incertitude** plutôt que de masquer une lacune : une collecte
-   incomplète reste marquée `…` et un texte rédigé pour combler un vide porte
-   `provenance: 'provisoire'`.
+   littérale produit des formules que l'Église n'emploie pas.
+2. **Interdiction absolue : le swahili n'alimente jamais le français ou
+   l'anglais.** Aucun champ `fr` ou `en` ne doit être réécrit à partir d'un
+   texte `sw`. Le swahili est saisi uniquement comme version de travail ou pour
+   une étape absente des deux livres.
+3. **Recopier le livre diocésain tel quel.** Si une prière existe dans le
+   livre FR ou EN, on la copie mot pour mot ; on ne la modernise pas, on ne
+   l'harmonise pas et on ne l'invente pas. Les tournures anciennes sont
+   conservées **lorsqu'elles figurent dans le livre**.
+4. **Conserver les deux colonnes séparément.** Les textes FR et EN du livre ne
+   sont pas des traductions l'un de l'autre : ils ont leurs propres formules
+   (par exemple le Gloria). L'application les garde telles qu'imprimées, sans
+   les aligner artificiellement.
+5. **Ne traduire qu'une étape absente** des éditions FR et EN.
+6. **Signaler l'incertitude** plutôt que de masquer une lacune : un texte
+   rédigé pour combler un vide porte `provenance: 'provisoire'`.
+
+## Source canonique unique
+
+Toutes les prières canoniques FR/EN sont centralisées dans
+`js/data/canonical-prayers.js`. Les fichiers de culte importent ce module ; ils
+ne réécrivent pas ces textes.
+
+Livre de référence : **« Culte Bilingue — Service of the Word et Sainte Cène,
+Diocèse de Goma, 2022 »** (`Sources/Culte Bilingue, Service of the Word et
+Sainte Cene, 2022.pdf`).
+
+| Clé dans `CANONICAL_PRAYERS` | Prière | Référence dans le livre |
+| --- | --- | --- |
+| `confessionInvitation` | Invitation à la confession | p. 5 (EN) / p. 14 (FR) |
+| `confessionPeople` | Confession de l'assemblée | p. 5 (EN) / p. 14 (FR) |
+| `absolutionPriest` | Absolution par le prêtre | p. 5 (EN) / p. 14 (FR) |
+| `absolutionLay` | Absolution par un diacre ou un laïc | p. 5 (EN) / p. 14 (FR) |
+| `gloria` | Cantique de louange | p. 5 (EN) / p. 15 (FR) |
+| `apostlesCreed` | Symbole des Apôtres | p. 7 (EN) / p. 16 (FR) |
+| `lordsPrayer` | Prière du Seigneur | p. 4 (EN) / p. 17 (FR) |
+| `niceneCreed` | Symbole de Nicée-Constantinople | p. 24 (EN) / p. 34 (FR) |
+
+Notes de transcription :
+
+- Pour l'absolution laïque, le livre prescrit explicitement de remplacer
+  « vous » par « nous » et « vos » par « nos » en français ; la version EN est
+  la formule propre imprimée en p. 5. Ce n'est pas une traduction.
+- Le Gloria anglais du livre (p. 5) est une doxologie courte, tandis que le
+  Gloria français (p. 15) est le *Gloria in excelsis*. Les deux sont conservés
+  séparément, sans chercher à les faire correspondre.
+- Correction signalée : le livre imprimé porte « Il précède du Père et du Fils »
+  (p. 34). La forme canonique « Il procède du Père et du Fils » est utilisée
+  dans `niceneCreed.fr` et documentée dans le module.
 
 ## Provenance des données
 
@@ -30,10 +67,9 @@ Chaque objet localisé peut porter un champ `provenance` :
 
 ### État actuel
 
-- **Préservés tels quels** : prières du dimanche, Sainte Cène, offices
-  quotidiens, litanies nationales, rite de mariage (`js/data/*-service.js`,
-  `daily-offices.js`, `marriage-rite.js`). Le *Notre Père*, le *Symbole des
-  Apôtres* et le *Gloria* y conservent leurs formes traditionnelles FR/EN.
+- **Canoniques et centralisés** : `js/data/canonical-prayers.js` fournit les
+  prières du tableau ci-dessus. `morning-worship.js`, `holy-communion.js` et
+  `daily-offices.js` les consomment par `import`.
 - **Provisoires** : les extraits du lectionnaire triennal
   (`js/data/calendar-data.js`). Les références suivent le *Revised Common
   Lectionary*, mais les formulations FR/EN ont été rédigées pour l'aperçu et
@@ -42,21 +78,26 @@ Chaque objet localisé peut porter un champ `provenance` :
 
 ## Procédure de remplacement (v2)
 
-1. Copier le texte officiel **tel quel** dans le champ `fr` (livre français)
-   et dans le champ `en` (livre anglais) — sans harmonisation entre les deux.
-2. Ne rédiger la version `sw` que si l'étape n'existe dans aucun des deux livres.
-3. Remplacer `provenance: 'provisoire'` par `provenance: 'canonique'` (ou
-   supprimer le champ).
-4. Adapter les tests de non-régression qui vérifient les formes canoniques.
-5. Incrémenter `APP_VERSION` dans `sw.js` pour que le nouveau texte soit
+1. Copier le texte officiel **tel quel** dans `js/data/canonical-prayers.js`,
+   en renseignant `source` et `reference` (numéro de page).
+2. Mettre à jour les imports dans les fichiers de culte concernés ; ne jamais
+   recopier le texte directement dans un fichier de service.
+3. Ne rédiger la version `sw` que si l'étape n'existe dans aucun des deux livres.
+4. Remplacer `provenance: 'provisoire'` par `provenance: 'canonique'` (ou
+   supprimer le champ) quand le livre v2 est disponible.
+5. Adapter les tests de non-régression qui vérifient les formes canoniques.
+6. Incrémenter `APP_VERSION` dans `sw.js` pour que le nouveau texte soit
    effectivement visible sur les appareils déjà installés.
 
 ## Contrôle automatique
 
 `tests/smoke-test.mjs` vérifie que :
 
-- les formes canoniques FR/EN du *Notre Père*, du *Symbole des Apôtres* et du
-  *Gloria* sont toujours présentes ;
+- les prières canoniques du livre diocésain sont bien présentes dans les
+  services et dans `canonical-prayers.js` ;
+- le module canonique est traçable (source + page) et ne contient aucun
+  champ `sw` ;
+- les anciennes reformulations ne réapparaissent pas ;
 - toute lecture du lectionnaire non encore remplacée reste identifiée comme
   `provisoire` ;
 - chaque objet localisé contient bien `fr`, `en` et `sw`.

@@ -14,6 +14,7 @@ import { MORNING_WORSHIP_SERVICE } from '../js/data/morning-worship.js';
 import { HOLY_COMMUNION_SERVICE } from '../js/data/holy-communion.js';
 import { DAILY_OFFICES } from '../js/data/daily-offices.js';
 import { MARRIAGE_RITE_DATA } from '../js/data/marriage-rite.js';
+import { CANONICAL_PRAYERS } from '../js/data/canonical-prayers.js';
 import { LECTIONARY_READINGS, AFRICAN_COMMEMORATIONS, getLectionaryReading } from '../js/data/calendar-data.js';
 import { LiturgicalEngine } from '../js/liturgical-engine.js';
 import { UIRenderer, contrastText } from '../js/ui-renderer.js';
@@ -379,18 +380,66 @@ test('toutes les icônes de l’interface utilisent Font Awesome', async () => {
 });
 
 // ---------- Politique de traduction ----------
-test('les formes canoniques FR/EN sont préservées et les brouillons identifiés', async () => {
+test('les prières canoniques viennent du livre diocésain, pas du swahili', () => {
   const morning = JSON.stringify(MORNING_WORSHIP_SERVICE);
-  for (const phrase of [
-    'Notre Père qui es aux cieux',
-    'Our Father, who art in heaven',
-    'Je crois en Dieu, le Père tout-puissant',
-    'I believe in God the Father Almighty',
-    'Gloire à Dieu au plus haut des cieux'
-  ]) {
-    assert.ok(morning.includes(phrase), `Forme canonique absente : ${phrase}`);
+  const communion = JSON.stringify(HOLY_COMMUNION_SERVICE);
+  const offices = JSON.stringify(DAILY_OFFICES);
+
+  // Formes exactes du « Culte Bilingue 2022 » : aucune réécriture à partir du SW.
+  const anchors = {
+    [morning]: [
+      'Frères et sœurs bien-aimés, nous voici rassemblés en présence du Dieu tout-puissant',
+      'If we say we have no sin we deceive ourselves',
+      'Dieu de miséricorde, nous confessons que nous avons péché contre toi',
+      'Eternal Father, God of our ancestors',
+      'Que le Dieu tout-puissant vous fasse miséricorde',
+      'May the Father of all mercies cleanse you from your sins',
+      'Je crois en Dieu, le Père tout-puissant, créateur du ciel et de la terre',
+      'I believe in God, the Father almighty, creator of heaven and earth',
+      'Gloire à Dieu au plus haut des cieux et paix sur la terre aux hommes qu’il aime',
+      'Notre Père qui es aux cieux, que ton Nom soit sanctifié'
+    ],
+    [communion]: [
+      'Nous croyons en un seul Dieu, le Père tout-puissant',
+      'We believe in one God, the Father, the almighty'
+    ],
+    [offices]: [
+      'Dieu de miséricorde, nous confessons que nous avons péché contre toi',
+      'Eternal Father, God of our ancestors'
+    ]
+  };
+
+  for (const [source, phrases] of Object.entries(anchors)) {
+    for (const phrase of phrases) {
+      assert.ok(source.includes(phrase), `Forme canonique absente : ${phrase}`);
+    }
   }
 
+  // Les anciennes reformulations ne doivent plus réapparaître.
+  for (const stale of [
+    'Approchons-nous donc avec un cœur sincère',
+    'Dieu tout-puissant, Père très miséricordieux, nous nous sommes égarés',
+    'I believe in God the Father Almighty',
+    'Seigneur notre Dieu, nous venons devant toi en ce commencement de jour'
+  ]) {
+    assert.doesNotMatch(morning + communion + offices, new RegExp(stale.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  }
+});
+
+test('le module canonique est traçable et ne contient aucune traduction depuis le swahili', () => {
+  for (const [name, prayer] of Object.entries(CANONICAL_PRAYERS)) {
+    assert.match(prayer.source, /Culte Bilingue/, `${name} : source du livre absente`);
+    assert.ok(prayer.reference, `${name} : référence de page absente`);
+    assert.equal(prayer.sw, undefined, `${name} : le module canonique ne doit pas contenir de swahili`);
+    for (const lang of ['fr', 'en']) {
+      assert.ok(prayer[lang] && prayer[lang].length > 40, `${name}.${lang} manquant`);
+      assert.ok(!prayer[lang].includes('sw:'), `${name}.${lang} contient du swahili`);
+    }
+    assert.notEqual(prayer.fr, prayer.en, `${name} : FR et EN ne doivent pas être harmonisés`);
+  }
+});
+
+test('les brouillons du lectionnaire restent identifiés comme provisoires', async () => {
   for (const seasons of Object.values(LECTIONARY_READINGS.cycles)) {
     for (const reading of Object.values(seasons)) {
       for (const field of ['ot', 'psalm', 'epistle', 'gospel', 'verseOfDay']) {
@@ -406,6 +455,9 @@ test('les formes canoniques FR/EN sont préservées et les brouillons identifié
   const policy = await readFile(new URL('../docs/TRANSLATION_POLICY.md', import.meta.url), 'utf8');
   assert.match(policy, /mot à mot/);
   assert.match(policy, /provisoire/);
+  assert.match(policy, /Culte Bilingue/);
+  assert.match(policy, /canonical-prayers\.js/);
+  assert.match(policy, /swahili/);
 });
 
 // ---------- Suivi de la date de l'appareil ----------
@@ -537,7 +589,7 @@ test('le cache PWA est versionné et livrable (mise à jour possible)', async ()
   const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
   const app = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
 
-  assert.match(sw, /APP_VERSION\s*=\s*'v8'/);
+  assert.match(sw, /APP_VERSION\s*=\s*'v9'/);
   assert.match(sw, /CACHE_NAME\s*=\s*`anglican-liturgy-\$\{APP_VERSION\}`/);
   assert.match(sw, /request\.mode === 'navigate'[\s\S]*networkFirst/);
   assert.match(sw, /isSameOrigin \|\| request\.mode === 'navigate'[\s\S]*networkFirst/);

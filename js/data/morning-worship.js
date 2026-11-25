@@ -4,6 +4,8 @@
  * Paroisse de la Trinité - Diocèse de Goma
  */
 
+import { CANONICAL_PRAYERS as CANON } from './canonical-prayers.js';
+
 export const MORNING_WORSHIP_SERVICE = {
   id: 'morning_worship',
   title: {
@@ -92,8 +94,7 @@ export const MORNING_WORSHIP_SERVICE = {
             sw: 'Watu wote wanapiga magoti au kuinama kwa unyenyekevu kimya kimya.'
           },
           content: {
-            fr: 'Approchons-nous donc avec un cœur sincère et une pleine foi, et confessons nos péchés à Dieu notre Père :',
-            en: 'Let us draw near with a true heart and full assurance of faith, confessing our sins to God our Father:',
+            ...CANON.confessionInvitation,
             sw: 'Basi tukaribie kwa moyo wa kweli katika uthabiti wa imani, tukitubu na kuziungama zambi zetu mbele ya Mungu Baba yetu:'
           }
         },
@@ -101,8 +102,7 @@ export const MORNING_WORSHIP_SERVICE = {
           speaker: 'ALL',
           isResponse: true,
           content: {
-            fr: 'Dieu tout-puissant, Père très miséricordieux, nous nous sommes égarés loin de tes voies comme des brebis perdues. Nous avons suivi les désirs égoïstes de nos propres cœurs. Nous avons péché contre toi par pensées, par paroles et par actions, par ce que nous avons fait et par ce que nous avons négligé de faire. Pardonne-nous, Seigneur, pour l’amour de ton Fils Jésus-Christ ; purifie nos vies et donne-nous de te servir dans la sainteté et la paix. Amen.',
-            en: 'Almighty God, most merciful Father, we have erred and strayed from thy ways like lost sheep. We have followed too much the devices and desires of our own hearts. We have offended against thy holy laws by thought, word, and deed, by what we have done, and by what we have left undone. Have mercy upon us, O Lord; forgive us all that is past, for the sake of thy Son Jesus Christ, and grant that we may hereafter serve thee in newness of life. Amen.',
+            ...CANON.confessionPeople,
             sw: 'Mungu Mwenyezi, Baba wa rehema, tumepotoka na kuziacha njia zako kama kondoo waliopotea. Tumefuata tamaa za mioyo yetu. Tumeasi maagizo yako matakatifu kwa mawazo, maneno na matendo, kwa mambo tuliyoyafanya na yale tuliyoacha kuyafanya. Uturehemu, Ee Bwana, kwa ajili ya Mwanao Yesu Kristo; tusamehe yote yaliyopita, utuwezeshe kukutumikia kwa maisha mapya kwa utukufu wa jina lako takatifu. Amina.'
           }
         },
@@ -117,15 +117,13 @@ export const MORNING_WORSHIP_SERVICE = {
           priestVariant: {
             speaker: 'PRIEST',
             speakerTitle: { fr: 'Le Prêtre / L\'Évêque', en: 'The Priest / Bishop', sw: 'Kasisi / Askofu' },
-            fr: 'Que le Dieu tout-puissant, qui pardonne à tous ceux qui se repentent véritablement, vous fasse miséricorde, vous pardonne et vous délivre de tous vos péchés, vous confirme et vous fortifie en tout bien, et vous conduise à la vie éternelle, par Jésus-Christ notre Seigneur.',
-            en: 'Almighty God, who pardons all who truly repent, have mercy upon you, pardon and deliver you from all your sins, confirm and strengthen you in all goodness, and bring you to eternal life; through Jesus Christ our Lord.',
+            ...CANON.absolutionPriest,
             sw: 'Mungu Mwenyezi, anayewasamehe wote wanaotubu kwa moyo wa kweli, awarehemu, awasamehe na kuwaokoa katika zambi zenu zote; awatie nguvu katika wema wote, na kuwafikisha kwenye uzima wa milele, kwa njia ya Yesu Kristo Bwana wetu.'
           },
           layLeaderVariant: {
             speaker: 'LAY_LEADER',
             speakerTitle: { fr: 'Diacre / Officiant Laïc', en: 'Deacon / Lay Officiant', sw: 'Diakoni / Kiongozi Mlei' },
-            fr: 'Dieu de miséricorde, accorde-nous le pardon et la paix, afin que nous soyons purifiés de tous nos péchés et que nous puissions te servir d’un esprit serein, par Jésus-Christ notre Seigneur.',
-            en: 'Grant, we beseech thee, merciful Lord, to thy faithful people pardon and peace, that they may be cleansed from all their sins, and serve thee with a quiet mind; through Jesus Christ our Lord.',
+            ...CANON.absolutionLay,
             sw: 'Ee Bwana mwenye rehema, tunakusihi uwape watu wako waaminifu msamaha na amani, ili watakaswe kutoka zambi zao zote, wakutumikie kwa moyo mtulivu; kwa njia ya Yesu Kristo Bwana wetu.'
           },
           response: {
@@ -156,8 +154,7 @@ export const MORNING_WORSHIP_SERVICE = {
           speaker: 'ALL',
           seasonFilter: 'NOT_LENT',
           content: {
-            fr: 'Gloire à Dieu au plus haut des cieux, et paix sur la terre aux hommes qu’il aime ! Nous te louons, nous te bénissons, nous t’adorons, nous te glorifions, nous te rendons grâces pour ton immense gloire, Seigneur Dieu, Roi du ciel, Dieu le Père tout-puissant ! Seigneur Jésus-Christ, Fils unique du Père, Agneau de Dieu, qui enlèves le péché du monde, reçois notre prière. Toi qui es assis à la droite du Père, aie pitié de nous. Car toi seul es saint, toi seul es Seigneur, toi seul es le Très-Haut, Jésus-Christ, avec le Saint-Esprit, dans la gloire de Dieu le Père. Amen !',
-            en: 'Glory to God in the highest, and peace to his people on earth! Lord God, heavenly King, almighty God and Father, we worship you, we give you thanks, we praise you for your glory. Lord Jesus Christ, only Son of the Father, Lord God, Lamb of God, you take away the sin of the world: have mercy on us; you are seated at the right hand of the Father: receive our prayer. For you alone are the Holy One, you alone are the Lord, you alone are the Most High, Jesus Christ, with the Holy Spirit, in the glory of God the Father. Amen!',
+            ...CANON.gloria,
             sw: 'Utukufu kwa Mungu juu mbinguni, na amani duniani kwa watu aliowapenda! Tunakusifu, tunakuhimidi, tunakuabudu, tunakutukuza, tunakushukuru kwa ajili ya utukufu wako mkuu, Ee Bwana Mungu, Mfalme wa mbinguni, Mungu Baba Mwenyezi. Ee Bwana Yesu Kristo, Mwana wa pekee wa Baba, Mwana-Kondoo wa Mungu, uondoaye zambi za ulimwengu, pokea ombi letu. Wewe uliyeketi mkono wa kuume wa Baba, uturehemu. Kwa kuwa wewe peke yako u Mtakatifu, wewe peke yako u Bwana, wewe peke yako u Aliye Juu, Yesu Kristo, pamoja na Roho Mtakatifu, katika utukufu wa Mungu Baba. Amina!'
           }
         },
@@ -275,8 +272,7 @@ export const MORNING_WORSHIP_SERVICE = {
           speaker: 'ALL',
           isResponse: true,
           content: {
-            fr: 'Je crois en Dieu, le Père tout-puissant, Créateur du ciel et de la terre. Et en Jésus-Christ, son Fils unique, notre Seigneur, qui a été conçu du Saint-Esprit, est né de la Vierge Marie, a souffert sous Ponce Pilate, a été crucifié, est mort et a été enseveli, est descendu aux enfers ; le troisième jour est ressuscité des morts, est monté aux cieux, est assis à la droite de Dieu le Père tout-puissant, d’où il viendra juger les vivants et les morts. Je crois au Saint-Esprit, à la sainte Église universelle, à la communion des saints, à la rémission des péchés, à la résurrection de la chair, et à la vie éternelle. Amen.',
-            en: 'I believe in God the Father Almighty, Maker of heaven and earth. And in Jesus Christ his only Son our Lord, who was conceived by the Holy Ghost, born of the Virgin Mary, suffered under Pontius Pilate, was crucified, dead, and buried; he descended into hell; the third day he rose again from the dead; he ascended into heaven, and sitteth on the right hand of God the Father Almighty; from thence he shall come to judge the quick and the dead. I believe in the Holy Ghost, the holy catholic Church, the communion of saints, the forgiveness of sins, the resurrection of the body, and the life everlasting. Amen.',
+            ...CANON.apostlesCreed,
             sw: 'Namwamini Mungu Baba Mwenyezi, Muumba wa mbingu na dunia. Na Yesu Kristo, Mwanawe wa pekee, Bwana wetu; aliyetungwa mimba kwa uwezo wa Roho Mtakatifu, akazaliwa na Bikira Maria; akateswa chini ya Pontio Pilato, akasulubiwa, akafa, akazikwa; akashuka kuzimu; siku ya tatu akafufuka katika wafu; akapaa mbinguni, ameketi mkono wa kuume wa Mungu Baba Mwenyezi; kutoka huko atakuja kuwahukumu walio hai na wafu. Namwamini Roho Mtakatifu; Kanisa Takatifu lililo moja popote; ushirika wa watakatifu; msamaha wa zambi; ufufuko wa mwili; na uzima wa milele. Amina.'
           }
         }
@@ -332,8 +328,7 @@ export const MORNING_WORSHIP_SERVICE = {
             sw: 'Wote wanaomba pamoja Sala ya Bwana:'
           },
           content: {
-            fr: 'Notre Père qui es aux cieux, que ton nom soit sanctifié, que ton règne vienne, que ta volonté soit faite sur la terre comme au ciel. Donne-nous aujourd’hui notre pain de ce jour. Pardonne-nous nos offenses, comme nous pardonnons aussi à ceux qui nous ont offensés. Et ne nous laisse pas entrer en tentation, mais délivre-nous du Mal. Car c’est à toi qu’appartiennent le règne, la puissance et la gloire, aux siècles des siècles. Amen.',
-            en: 'Our Father, who art in heaven, hallowed be thy name; thy kingdom come; thy will be done; on earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation; but deliver us from evil. For thine is the kingdom, the power, and the glory, for ever and ever. Amen.',
+            ...CANON.lordsPrayer,
             sw: 'Baba yetu uliye mbinguni, Jina lako litukuzwe, Ufalme wako uje, Mapenzi yako yatimizwe hapa duniani kama huko mbinguni. Utupe leo riziki yetu ya kila siku. Utusamehe makosa yetu, kama sisi tunavyowasamehe waliotukosea. Na usitutie majaribuni, lakini utuokoe na yule mwovu. Kwa kuwa ufalme ni wako, na nguvu, na utukufu, hata milele. Amina.'
           }
         }

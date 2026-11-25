@@ -12,7 +12,7 @@ Application liturgique anglicane **trilingue** (Français / English / Kiswahili)
 
 ## Politique de traduction
 
-Les textes **français et anglais** sont reproduits dans leur forme canonique issue des livres de prière : aucune traduction mot à mot et aucune modernisation des formes anciennes (*which art*, *thy*, *Notre Père qui es aux cieux*…). Le **swahili** n'est rédigé que pour les étapes absentes des éditions FR et EN. Les extraits du lectionnaire encore provisoires sont marqués `provenance: 'provisoire'` et seront remplacés par les ouvrages complets livrés en v2. Règles détaillées : `docs/TRANSLATION_POLICY.md`.
+Les textes **français et anglais** sont recopiés mot pour mot du *Culte Bilingue — Service of the Word et Sainte Cène* (Diocèse de Goma, 2022). Ils sont centralisés dans `js/data/canonical-prayers.js` avec leur numéro de page : confession, absolution (prêtre et laïc), Gloria, Symboles des Apôtres et de Nicée, Notre Père. **Le swahili n'est jamais une source** : aucune prière FR/EN n'est traduite depuis le swahili, et les deux colonnes du livre ne sont pas harmonisées. Le swahili ne sert que pour les étapes absentes des éditions FR et EN. Les extraits du lectionnaire encore provisoires sont marqués `provenance: 'provisoire'` et seront remplacés par les ouvrages complets livrés en v2. Règles détaillées et table des pages : `docs/TRANSLATION_POLICY.md`.
 
 ## Personnalisation visuelle
 
@@ -29,6 +29,7 @@ js/app.js                   Orchestrateur : événements, état, rendu
 js/state.js                 État global + persistance localStorage
 js/liturgical-engine.js     Calcul des dates et saisons liturgiques
 js/ui-renderer.js           Rendu des vues
+js/data/canonical-prayers.js Source canonique unique FR / EN (livre 2022)
 js/data/*.js                Textes liturgiques FR / EN / SW
 css/                        Design system, composants, responsive
 ```
@@ -120,6 +121,7 @@ Voir `Audit-Anglican-Liturgy-App-2026-11-10.pdf` pour l'audit technique du 10 no
 - **2026-11-25** — Guide complet de personnalisation visuelle : `docs/DESIGN_TOKENS.md` (polices, tailles, couleurs clair/sombre, valeurs en dur, procédure de modification).
 - **2026-11-25** — Fiabilité des mises à jour (v7) : `updateViaCache: 'none'`, vérifications périodiques/focus/visibilitychange, `fetch(..., { cache: 'reload' })` et bouton « Forcer la mise à jour » dans l'en-tête. Procédure de dépannage documentée dans le README. 34 tests au vert.
 - **2026-11-25** — Page autonome `reset-cache.html` (v8) : vide caches et service workers sans dépendre du JS de l'app, puis redirige avec anti-cache. Indispensable quand l'ancien `app.js` empêche le bouton intégré d'apparaître. 35 tests au vert.
+- **2026-11-25** — Problème de traduction corrigé (v9) : les prières FR/EN sont désormais recopiées du *Culte Bilingue 2022* dans `js/data/canonical-prayers.js` (confession, absolution, Gloria, Symboles, Notre Père), avec référence de page. Plus aucune prière FR/EN n'est traduite depuis le swahili ; les colonnes FR et EN du livre restent distinctes. Politique documentée et tests de non-régression ajoutés.
 
 ## Licence / usage
 
