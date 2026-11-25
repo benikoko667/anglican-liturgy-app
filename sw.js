@@ -2,16 +2,17 @@
  * Service Worker Offline-First — Diocèse Anglican de Goma
  * 100% Hors-Ligne pour les paroisses du Nord-Kivu et de la RDC
  *
- * Stratégie (v6) :
- *  - Ressources de l'app (HTML, CSS, JS, icônes locales) : network-first.
- *    Cela garantit que chaque correction est visible dès qu'elle est publiée :
- *    aucun CSS/JS périmé ne peut rester bloqué dans un cache cache-first.
+ * Stratégie (v7) :
+ *  - Ressources de l'app (HTML, CSS, JS, icônes locales) : network-first,
+ *    avec `cache: 'reload'` pour contourner AUSSI le cache HTTP du navigateur
+ *    (un network-first seul peut encore renvoyer un CSS/JS périmé).
  *  - CDN (polices, Font Awesome) : stale-while-revalidate.
  *  - Repli intégral sur le cache en cas de perte réseau, offline conservé.
  *  - Le nom du cache est versionné : chaque release supprime l'ancien cache.
+ *  - Message FORCE_UPDATE : vidage total des caches, pour le bouton de dépannage.
  */
 
-const APP_VERSION = 'v6';
+const APP_VERSION = 'v7';
 const CACHE_NAME = `anglican-liturgy-${APP_VERSION}`;
 
 const STATIC_ASSETS = [
@@ -61,8 +62,21 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
+  if (!event.data) return;
+  if (event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
+  }
+  if (event.data.type === 'FORCE_UPDATE') {
+    event.waitUntil(
+      caches.keys()
+        .then((keys) => Promise.all(
+          keys
+            .filter((key) => key.startsWith('anglican-liturgy-'))
+            .map((key) => caches.delete(key))
+        ))
+        .then(() => self.skipWaiting())
+        .then(() => notifyClients({ type: 'CACHE_UPDATED', version: APP_VERSION }))
+    );
   }
 });
 
@@ -87,7 +101,9 @@ function offlineResponse(request) {
 /** Ressources de l'app : réseau d'abord (modifications visibles), cache en repli. */
 async function networkFirst(event) {
   try {
-    const response = await fetch(event.request);
+    // `reload` force le réseau : sans cela, le cache HTTP du navigateur peut
+    // renvoyer un ancien CSS/JS alors que le HTML, lui, est à jour.
+    const response = await fetch(event.request, { cache: 'reload' });
     if (response && response.ok) {
       const cache = await caches.open(CACHE_NAME);
       cache.put(event.request, response.clone());
@@ -107,7 +123,7 @@ async function networkFirst(event) {
 /** CDN : on sert le cache immédiatement puis on le rafraîchit en arrière-plan. */
 async function staleWhileRevalidate(event) {
   const cached = await caches.match(event.request);
-  const updated = fetch(event.request)
+  const updated = fetch(event.request, { cache: 'reload' })
     .then((response) => {
       if (response && (response.ok || response.type === 'opaque')) {
         const copy = response.clone();

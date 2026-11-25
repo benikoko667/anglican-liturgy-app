@@ -63,6 +63,31 @@ Copier les fichiers suivants sur un hébergement statique (HTTPS recommandé pou
 
 Les dossiers `Sources/`, les PDF et PPTX sont des documents de travail et ne doivent pas être déployés.
 
+## Vérifier que ses modifications sont bien visibles
+
+**Point essentiel** : modifier un fichier avec VS Code ne change que le dossier local
+`C:\Users\Béni Ntibonera\Downloads\Anglican_Liturgy_app`. Si l'application ouverte est une
+**copie déployée** (GitHub Pages, Netlify, hébergeur, ou une version installée pointant vers
+une autre URL), il faut **redéployer les fichiers modifiés** : aucun réglage de cache ne
+peut afficher une version qui n'est pas sur le serveur. Pour un test local, ouvrir
+`index.html` via un serveur local (`npx serve .`) et vérifier l'URL affichée dans le navigateur.
+
+Quand les fichiers sont bien ceux qui sont servis, trois niveaux de cache peuvent encore
+masquer une modification :
+
+1. **Bouton de dépannage** — dans l'en-tête, l'icône `<i class="fa-solid fa-rotate">`
+   (« Forcer la mise à jour ») vide les caches de l'app, désenregistre le service worker
+   et recharge avec un paramètre anti-cache. C'est l'action à essayer en premier.
+2. **Mise à jour automatique** — le service worker est enregistré avec
+   `updateViaCache: 'none'` et vérifié au chargement, au focus, au retour d'onglet et
+   toutes les 60 secondes. Une bannière propose d'activer la nouvelle version.
+3. **Cache HTTP du navigateur** — les fichiers de l'app sont récupérés avec
+   `{ cache: 'reload' }` dans le service worker. En dernier recours, faire un
+   rechargement forcé (`Ctrl + Maj + R`) ou fermer et rouvrir l'application installée.
+
+Pour qu'une modification soit diffusée sur les appareils déjà installés, **incrémenter
+`APP_VERSION` dans `sw.js`** (voir `docs/DESIGN_TOKENS.md`, § 5).
+
 ## État du projet
 
 Voir `Audit-Anglican-Liturgy-App-2026-11-10.pdf` pour l'audit technique du 10 novembre 2026. Les corrections sont appliquées par sprints successifs ; voir l'historique des commits et le journal des changements ci-dessous.
@@ -87,6 +112,7 @@ Voir `Audit-Anglican-Liturgy-App-2026-11-10.pdf` pour l'audit technique du 10 no
 - **2026-11-25** — Logo officiel du Diocèse (`logo EAC Goma.png`) utilisé comme favicon, icône installable (192/512) et emblème d'en-tête. Génération des versions carrées via `scripts/generate-icons.ps1`. Cache PWA v5.
 - **2026-11-25** — Placement du logo affiné : `padding: 6px` et centrage explicite pour retrouver l'empreinte de l'ancienne icône (~30 px sur desktop, ~22 px sur mobile). Ancien `font-size` responsive retiré. Cache PWA v6.
 - **2026-11-25** — Guide complet de personnalisation visuelle : `docs/DESIGN_TOKENS.md` (polices, tailles, couleurs clair/sombre, valeurs en dur, procédure de modification).
+- **2026-11-25** — Fiabilité des mises à jour (v7) : `updateViaCache: 'none'`, vérifications périodiques/focus/visibilitychange, `fetch(..., { cache: 'reload' })` et bouton « Forcer la mise à jour » dans l'en-tête. Procédure de dépannage documentée dans le README. 34 tests au vert.
 
 ## Licence / usage
 

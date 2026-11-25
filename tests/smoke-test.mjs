@@ -537,7 +537,7 @@ test('le cache PWA est versionné et livrable (mise à jour possible)', async ()
   const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
   const app = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
 
-  assert.match(sw, /APP_VERSION\s*=\s*'v6'/);
+  assert.match(sw, /APP_VERSION\s*=\s*'v7'/);
   assert.match(sw, /CACHE_NAME\s*=\s*`anglican-liturgy-\$\{APP_VERSION\}`/);
   assert.match(sw, /request\.mode === 'navigate'[\s\S]*networkFirst/);
   assert.match(sw, /isSameOrigin \|\| request\.mode === 'navigate'[\s\S]*networkFirst/);
@@ -546,6 +546,36 @@ test('le cache PWA est versionné et livrable (mise à jour possible)', async ()
   assert.match(sw, /type === 'SKIP_WAITING'/);
   assert.match(app, /registration\.addEventListener\('updatefound'/);
   assert.match(app, /showUpdateBanner/);
+});
+
+test('la mise à jour contourne le cache HTTP et est vérifiée régulièrement', async () => {
+  const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
+  const app = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
+
+  // Le service worker doit demander le réseau au navigateur, pas son cache HTTP.
+  assert.match(sw, /fetch\(event\.request, \{ cache: 'reload' \}\)/);
+  assert.match(sw, /type === 'FORCE_UPDATE'/);
+
+  // Le script du SW lui-même ne doit pas être servi depuis le cache HTTP.
+  assert.match(app, /register\('\.\/sw\.js', \{[\s\S]*?updateViaCache: 'none'/);
+  assert.match(app, /registration\.update\(\)/);
+  assert.match(app, /window\.addEventListener\('focus', checkForUpdate\)/);
+  assert.match(app, /document\.addEventListener\('visibilitychange'/);
+  assert.match(app, /window\.setInterval\(checkForUpdate, 60_000\)/);
+});
+
+test('un bouton permet de forcer la mise à jour sur un appareil déjà installé', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const app = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
+
+  assert.match(html, /data-action="force-update"/);
+  assert.match(html, /class="icon-btn" data-action="force-update"[\s\S]{0,200}fa-solid fa-rotate" aria-hidden="true"/);
+  assert.match(app, /case 'force-update':/);
+  assert.match(app, /async forceAppUpdate\(\)/);
+  assert.match(app, /key\.startsWith\('anglican-liturgy-'\)/);
+  assert.match(app, /getRegistrations\(\)/);
+  assert.match(app, /registration\.unregister\(\)/);
+  assert.match(app, /url\.searchParams\.set\('_app_update'/);
 });
 
 // ---------- Test du moteur liturgique ----------

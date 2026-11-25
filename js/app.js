@@ -136,7 +136,12 @@ export class AnglicanApp {
 
     window.addEventListener('load', async () => {
       try {
-        const registration = await navigator.serviceWorker.register('./sw.js');
+        // `updateViaCache: 'none'` : le navigateur ne doit jamais resservir un
+        // sw.js périmé depuis son cache HTTP, sinon la nouvelle version n'est
+        // même pas détectée et aucune mise à jour ne se produit.
+        const registration = await navigator.serviceWorker.register('./sw.js', {
+          updateViaCache: 'none'
+        });
         console.log('PWA ServiceWorker actif, diocèse offline garanti:', registration.scope);
 
         // Une nouvelle version est installée en arrière-plan : proposer de l'activer.
@@ -150,6 +155,20 @@ export class AnglicanApp {
           });
         });
 
+        // Vérifier les mises à jour au chargement, au retour d'onglet/focus et
+        // périodiquement : une app installée peut rester ouverte plusieurs jours.
+        const checkForUpdate = () => {
+          registration.update().catch((err) => {
+            console.warn('[PWA] Vérification de mise à jour impossible:', err);
+          });
+        };
+        checkForUpdate();
+        window.addEventListener('focus', checkForUpdate);
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) checkForUpdate();
+        });
+        window.setInterval(checkForUpdate, 60_000);
+
         // Recharger la page quand le nouveau worker prend le contrôle.
         let reloaded = false;
         navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -157,10 +176,44 @@ export class AnglicanApp {
           reloaded = true;
           window.location.reload();
         });
+
+        navigator.serviceWorker.addEventListener('message', (event) => {
+          if (event.data && event.data.type === 'CACHE_UPDATED') {
+            console.info('[PWA] Cache actualisé en', event.data.version);
+          }
+        });
       } catch (err) {
         console.warn('ServiceWorker enregistrement (normal en dev local file://):', err);
       }
     });
+  }
+
+  /**
+   * Dépannage : vider les caches, désenregistrer les service workers puis
+   * recharger avec un paramètre anti-cache. Fonctionne même si le SW installé
+   * est une ancienne version qui ne connaît pas le message FORCE_UPDATE.
+   */
+  async forceAppUpdate() {
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(
+          keys
+            .filter((key) => key.startsWith('anglican-liturgy-'))
+            .map((key) => caches.delete(key))
+        );
+      }
+      if ('serviceWorker' in navigator) {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(registrations.map((registration) => registration.unregister()));
+      }
+    } catch (err) {
+      console.warn('[PWA] Nettoyage forcé partiel:', err);
+    }
+
+    const url = new URL(window.location.href);
+    url.searchParams.set('_app_update', String(Date.now()));
+    window.location.replace(url.toString());
   }
 
   showUpdateBanner(activateUpdate) {
@@ -552,6 +605,11 @@ export class AnglicanApp {
         case 'simulate-date': {
           const dateStr = target.dataset.date;
           appState.set({ simulatedDate: dateStr });
+          break;
+        }
+
+        case 'force-update': {
+          this.forceAppUpdate();
           break;
         }
       }
