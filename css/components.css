@@ -30,6 +30,9 @@
 .header-emblem {
   width: 44px;
   height: 44px;
+  /* 44 - 2px de bordure - 12px de padding = ~30px de logo,
+     soit l'empreinte de l'ancienne icône (font-size: 22px). */
+  padding: 6px;
   background: var(--bg-surface);
   border-radius: 10px;
   display: flex;
@@ -46,6 +49,7 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+  object-position: center;
 }
 
 [data-theme="dark"] .header-emblem-logo {

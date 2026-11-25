@@ -11,7 +11,7 @@
   .header-emblem {
     width: 36px;
     height: 36px;
-    font-size: 18px;
+    /* 36 - 2px de bordure - 12px de padding = ~22px de logo. */
   }
 
   .header-diocese {

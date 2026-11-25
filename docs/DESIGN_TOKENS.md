@@ -67,14 +67,14 @@ Ce document est la **recette visuelle complète** de l’application. Il regroup
 
 | Zone | Sélecteurs et tailles |
 | --- | --- |
-| En-tête | `.header-emblem` 22 px (icône FA remplacée par le logo), `.header-diocese` 11 px / 700, `.header-parish` 15 px / 800, `.lang-btn` 13 px / 700, `.icon-btn` 15 px, `.role-option` 13 px / 700 |
+| En-tête | `.header-emblem` 44 × 44 px avec `padding: 6px` → logo ~30 × 28 px (ancienne icône : 22 px), `.header-diocese` 11 px / 700, `.header-parish` 15 px / 800, `.lang-btn` 13 px / 700, `.icon-btn` 15 px, `.role-option` 13 px / 700 |
 | Bannière | `.banner-date-badge` 13 px / 700, `.color-indicator-pill` 12 px / 800, `.banner-season-title` 18 px / 800, `.banner-verse` 14 px |
 | Cartes d’accueil | `.section-title` 17 px / 800, `.card-icon` 24 px, `.card-badge` 11 px / 700, `.card-title` 20 px / 800, `.card-subtitle` 13 px, `.pill-tag` 11 px / 600, `.quick-action-pill` 14 px / 700 |
 | Vue culte | `.back-to-home-btn` 14 px / 700, `.viewer-mode-btn` 12 px / 700, `.stepper-step-btn` 12 px / 700, `.dialogue-header-badge` 12 px / 800, `.rubric-box` 13 px, `.nav-step-btn` 14 px / 700 |
 | Mariage | `.marriage-section-title` 16 px / 800, `.form-label-marriage` 14 px / 700, `.marriage-input` 14 px, `.compile-marriage-btn` 15 px / 800 |
 | Navigation basse | `.bottom-nav-item` 11 px / 700, `.bottom-nav-icon` 20 px |
 
-**Responsive (`css/responsive.css`)** : ≤ 640 px → emblème 18 px, diocèse 9 px, paroisse 13 px, langues 11 px, rôles 12 px, saison 16 px, navigation 10 px / icônes 18 px. Projecteur → `.sacred-content` 32 px, `.rubric-box` 18 px.
+**Responsive (`css/responsive.css`)** : ≤ 640 px → emblème 36 × 36 px (logo ~22 × 20 px), diocèse 9 px, paroisse 13 px, langues 11 px, rôles 12 px, saison 16 px, navigation 10 px / icônes 18 px. Projecteur → `.sacred-content` 32 px, `.rubric-box` 18 px.
 
 **Styles en ligne (`js/ui-renderer.js`, `js/app.js`)** : les titres et libellés générés utilisent des tailles comprises entre 11 et 24 px (`font-size: 11px` … `24px`). Ils sont volontairement en ligne pour éviter de casser le rendu dynamique ; Chercher `font-size:` dans ces deux fichiers pour les ajuster.
 

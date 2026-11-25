@@ -85,6 +85,7 @@ Voir `Audit-Anglican-Liturgy-App-2026-11-10.pdf` pour l'audit technique du 10 no
 - **2026-11-24** — Date de l'appareil suivie en temps réel (minuit local, retour d'onglet, reprise après veille) sans écraser une date simulée.
 - **2026-11-24** — Toutes les icônes d'interface (emoji, flèches, coches, pastilles) remplacées par des icônes Font Awesome 6 (`fa-solid`, `aria-hidden="true"`). Cache PWA en v4 pour diffusion immédiate.
 - **2026-11-25** — Logo officiel du Diocèse (`logo EAC Goma.png`) utilisé comme favicon, icône installable (192/512) et emblème d'en-tête. Génération des versions carrées via `scripts/generate-icons.ps1`. Cache PWA v5.
+- **2026-11-25** — Placement du logo affiné : `padding: 6px` et centrage explicite pour retrouver l'empreinte de l'ancienne icône (~30 px sur desktop, ~22 px sur mobile). Ancien `font-size` responsive retiré. Cache PWA v6.
 - **2026-11-25** — Guide complet de personnalisation visuelle : `docs/DESIGN_TOKENS.md` (polices, tailles, couleurs clair/sombre, valeurs en dur, procédure de modification).
 
 ## Licence / usage

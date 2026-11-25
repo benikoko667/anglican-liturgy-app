@@ -537,7 +537,7 @@ test('le cache PWA est versionné et livrable (mise à jour possible)', async ()
   const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
   const app = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
 
-  assert.match(sw, /APP_VERSION\s*=\s*'v5'/);
+  assert.match(sw, /APP_VERSION\s*=\s*'v6'/);
   assert.match(sw, /CACHE_NAME\s*=\s*`anglican-liturgy-\$\{APP_VERSION\}`/);
   assert.match(sw, /request\.mode === 'navigate'[\s\S]*networkFirst/);
   assert.match(sw, /isSameOrigin \|\| request\.mode === 'navigate'[\s\S]*networkFirst/);
@@ -613,6 +613,29 @@ test('le logo officiel sert de favicon, d’icône PWA et d’emblème', async (
     assert.equal(buffer.readUInt32BE(16), size);
     assert.equal(buffer.readUInt32BE(20), size);
   }
+});
+
+test('le logo de l’en-tête garde la même empreinte que l’ancienne icône', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const components = await readFile(new URL('../css/components.css', import.meta.url), 'utf8');
+  const responsive = await readFile(new URL('../css/responsive.css', import.meta.url), 'utf8');
+
+  assert.match(html, /class="header-emblem-logo"/);
+
+  const emblem = components.match(/\.header-emblem\s*\{[\s\S]*?\}/)[0];
+  assert.match(emblem, /width:\s*44px/);
+  assert.match(emblem, /height:\s*44px/);
+  assert.match(emblem, /padding:\s*6px/, 'le padding doit laisser ~30px pour le logo');
+
+  const logo = components.match(/\.header-emblem-logo\s*\{[\s\S]*?\}/)[0];
+  assert.match(logo, /width:\s*100%/);
+  assert.match(logo, /height:\s*100%/);
+  assert.match(logo, /object-fit:\s*contain/);
+  assert.match(logo, /object-position:\s*center/);
+
+  const mobile = responsive.match(/\.header-emblem\s*\{[\s\S]*?\}/)[0];
+  assert.match(mobile, /width:\s*36px/);
+  assert.doesNotMatch(mobile, /font-size/, 'ancien réglage de police FA à retirer');
 });
 
 test('le guide de design recense toutes les variables CSS et les polices', async () => {
