@@ -537,7 +537,7 @@ test('le cache PWA est versionné et livrable (mise à jour possible)', async ()
   const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
   const app = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
 
-  assert.match(sw, /APP_VERSION\s*=\s*'v7'/);
+  assert.match(sw, /APP_VERSION\s*=\s*'v8'/);
   assert.match(sw, /CACHE_NAME\s*=\s*`anglican-liturgy-\$\{APP_VERSION\}`/);
   assert.match(sw, /request\.mode === 'navigate'[\s\S]*networkFirst/);
   assert.match(sw, /isSameOrigin \|\| request\.mode === 'navigate'[\s\S]*networkFirst/);
@@ -576,6 +576,19 @@ test('un bouton permet de forcer la mise à jour sur un appareil déjà install�
   assert.match(app, /getRegistrations\(\)/);
   assert.match(app, /registration\.unregister\(\)/);
   assert.match(app, /url\.searchParams\.set\('_app_update'/);
+});
+
+test('la page de réinitialisation fonctionne sans le JavaScript de l’application', async () => {
+  const reset = await readFile(new URL('../reset-cache.html', import.meta.url), 'utf8');
+
+  assert.match(reset, /<script type="module">/);
+  assert.doesNotMatch(reset, /<script[^>]+src=/, 'aucun fichier JS externe');
+  assert.match(reset, /caches\.keys\(\)/);
+  assert.match(reset, /key\.startsWith\('anglican-liturgy-'\)/);
+  assert.match(reset, /navigator\.serviceWorker\.getRegistrations\(\)/);
+  assert.match(reset, /registration\.unregister\(\)/);
+  assert.match(reset, /new URL\('\.\/index\.html', window\.location\.href\)/);
+  assert.match(reset, /searchParams\.set\('_app_update'/);
 });
 
 // ---------- Test du moteur liturgique ----------

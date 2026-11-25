@@ -9,10 +9,12 @@
  *  - CDN (polices, Font Awesome) : stale-while-revalidate.
  *  - Repli intégral sur le cache en cas de perte réseau, offline conservé.
  *  - Le nom du cache est versionné : chaque release supprime l'ancien cache.
- *  - Message FORCE_UPDATE : vidage total des caches, pour le bouton de dépannage.
+ *  - Message FORCE_UPDATE : vidage des caches, pour le bouton de dépannage.
+ *  - reset-cache.html : page autonome de réinitialisation, utilisable même
+ *    quand un ancien app.js empêche le bouton intégré de s'afficher.
  */
 
-const APP_VERSION = 'v7';
+const APP_VERSION = 'v8';
 const CACHE_NAME = `anglican-liturgy-${APP_VERSION}`;
 
 const STATIC_ASSETS = [

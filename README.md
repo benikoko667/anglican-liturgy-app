@@ -59,7 +59,7 @@ index.html#view=calendar&date=2026-09-20
 
 Copier les fichiers suivants sur un hébergement statique (HTTPS recommandé pour la PWA) :
 
-`index.html`, `manifest.json`, `sw.js`, `css/`, `js/`, `assets/`.
+`index.html`, `reset-cache.html`, `manifest.json`, `sw.js`, `css/`, `js/`, `assets/`.
 
 Les dossiers `Sources/`, les PDF et PPTX sont des documents de travail et ne doivent pas être déployés.
 
@@ -70,18 +70,24 @@ Les dossiers `Sources/`, les PDF et PPTX sont des documents de travail et ne doi
 **copie déployée** (GitHub Pages, Netlify, hébergeur, ou une version installée pointant vers
 une autre URL), il faut **redéployer les fichiers modifiés** : aucun réglage de cache ne
 peut afficher une version qui n'est pas sur le serveur. Pour un test local, ouvrir
-`index.html` via un serveur local (`npx serve .`) et vérifier l'URL affichée dans le navigateur.
+`index.html` via un serveur local (`python -m http.server 8000` dans le dossier du projet)
+et vérifier l'URL affichée dans le navigateur. **Le port du projet est 8000** ; si un serveur
+tourne sur un autre port, il ne sert pas nécessairement ce dossier.
 
-Quand les fichiers sont bien ceux qui sont servis, trois niveaux de cache peuvent encore
+Quand les fichiers sont bien ceux qui sont servis, quatre niveaux de cache peuvent encore
 masquer une modification :
 
-1. **Bouton de dépannage** — dans l'en-tête, l'icône `<i class="fa-solid fa-rotate">`
-   (« Forcer la mise à jour ») vide les caches de l'app, désenregistre le service worker
-   et recharge avec un paramètre anti-cache. C'est l'action à essayer en premier.
-2. **Mise à jour automatique** — le service worker est enregistré avec
+1. **Page de réinitialisation (méthode la plus sûre)** — ouvrir
+   `http://localhost:8000/reset-cache.html`. Cette page ne charge aucun fichier de l'app :
+   elle vide les caches, désenregistre les service workers puis redirige vers `index.html`
+   avec un paramètre anti-cache. Elle fonctionne même si un ancien `app.js` empêche le
+   bouton intégré de s'afficher.
+2. **Bouton de dépannage** — dans l'en-tête, l'icône `<i class="fa-solid fa-rotate">`
+   (« Forcer la mise à jour ») fait la même chose depuis l'application.
+3. **Mise à jour automatique** — le service worker est enregistré avec
    `updateViaCache: 'none'` et vérifié au chargement, au focus, au retour d'onglet et
    toutes les 60 secondes. Une bannière propose d'activer la nouvelle version.
-3. **Cache HTTP du navigateur** — les fichiers de l'app sont récupérés avec
+4. **Cache HTTP du navigateur** — les fichiers de l'app sont récupérés avec
    `{ cache: 'reload' }` dans le service worker. En dernier recours, faire un
    rechargement forcé (`Ctrl + Maj + R`) ou fermer et rouvrir l'application installée.
 
@@ -113,6 +119,7 @@ Voir `Audit-Anglican-Liturgy-App-2026-11-10.pdf` pour l'audit technique du 10 no
 - **2026-11-25** — Placement du logo affiné : `padding: 6px` et centrage explicite pour retrouver l'empreinte de l'ancienne icône (~30 px sur desktop, ~22 px sur mobile). Ancien `font-size` responsive retiré. Cache PWA v6.
 - **2026-11-25** — Guide complet de personnalisation visuelle : `docs/DESIGN_TOKENS.md` (polices, tailles, couleurs clair/sombre, valeurs en dur, procédure de modification).
 - **2026-11-25** — Fiabilité des mises à jour (v7) : `updateViaCache: 'none'`, vérifications périodiques/focus/visibilitychange, `fetch(..., { cache: 'reload' })` et bouton « Forcer la mise à jour » dans l'en-tête. Procédure de dépannage documentée dans le README. 34 tests au vert.
+- **2026-11-25** — Page autonome `reset-cache.html` (v8) : vide caches et service workers sans dépendre du JS de l'app, puis redirige avec anti-cache. Indispensable quand l'ancien `app.js` empêche le bouton intégré d'apparaître. 35 tests au vert.
 
 ## Licence / usage
 

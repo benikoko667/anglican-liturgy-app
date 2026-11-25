@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Réinitialisation du cache — Liturgie Anglicane Goma</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    main {
+      max-width: 520px;
+      padding: 24px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 20px;
+    }
+
+    p {
+      margin: 0;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1>Réinitialisation du cache</h1>
+    <p id="reset-status">Nettoyage des caches de l’application en cours…</p>
+  </main>
+
+  <!--
+    Page de dépannage autonome : elle ne dépend d'aucun fichier JS de l'app.
+    Elle fonctionne donc même si un ancien service worker sert encore un
+    ancien index.html / app.js (cas où le bouton intégré n'apparaît pas).
+  -->
+  <script type="module">
+    const status = document.getElementById('reset-status');
+    let message = 'Cache de l’application effacé. Redirection…';
+
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(
+          keys
+            .filter((key) => key.startsWith('anglican-liturgy-'))
+            .map((key) => caches.delete(key))
+        );
+      }
+      if ('serviceWorker' in navigator) {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(registrations.map((registration) => registration.unregister()));
+      }
+    } catch (error) {
+      message = 'Nettoyage partiel (' + error.message + '). Redirection…';
+    }
+
+    status.textContent = message;
+    const url = new URL('./index.html', window.location.href);
+    url.searchParams.set('_app_update', String(Date.now()));
+    window.location.replace(url.toString());
+  </script>
+</body>
+
+</html>
