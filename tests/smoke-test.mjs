@@ -537,7 +537,7 @@ test('le cache PWA est versionné et livrable (mise à jour possible)', async ()
   const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
   const app = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
 
-  assert.match(sw, /APP_VERSION\s*=\s*'v4'/);
+  assert.match(sw, /APP_VERSION\s*=\s*'v5'/);
   assert.match(sw, /CACHE_NAME\s*=\s*`anglican-liturgy-\$\{APP_VERSION\}`/);
   assert.match(sw, /request\.mode === 'navigate'[\s\S]*networkFirst/);
   assert.match(sw, /isSameOrigin \|\| request\.mode === 'navigate'[\s\S]*networkFirst/);
@@ -586,4 +586,47 @@ test('la date formatée suit l’heure locale de Goma (pas de décalage UTC)', (
 test('le dimanche suivant la Trinité est Hatua 1', () => {
   assert.equal(makeDayInfo(new Date(2026, 5, 7)).stepNumber, 1);
   assert.equal(makeDayInfo(new Date(2026, 5, 14)).stepNumber, 2);
+});
+
+// ---------- Logo et identité visuelle ----------
+test('le logo officiel sert de favicon, d’icône PWA et d’emblème', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const manifest = JSON.parse(await readFile(new URL('../manifest.json', import.meta.url), 'utf8'));
+  const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
+
+  assert.match(html, /rel="icon"[^>]*href="assets\/icons\/favicon\.png"/);
+  assert.match(html, /rel="apple-touch-icon"[^>]*href="assets\/icons\/icon-192\.png"/);
+  assert.match(html, /<img src="assets\/icons\/logo%20EAC%20Goma\.png"[^>]*class="header-emblem-logo"/);
+  assert.deepEqual(manifest.icons.map(icon => icon.src), [
+    './assets/icons/icon-192.png',
+    './assets/icons/icon-512.png'
+  ]);
+
+  for (const file of ['favicon.png', 'icon-192.png', 'icon-512.png']) {
+    assert.ok(sw.includes(`./assets/icons/${file}`), `${file} doit être mis en cache`);
+  }
+
+  // Signature PNG + dimensions réelles (favicon 64, PWA 192 et 512).
+  for (const [file, size] of [['favicon.png', 64], ['icon-192.png', 192], ['icon-512.png', 512]]) {
+    const buffer = await readFile(new URL(`../assets/icons/${file}`, import.meta.url));
+    assert.equal(buffer.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', `${file} n’est pas un PNG`);
+    assert.equal(buffer.readUInt32BE(16), size);
+    assert.equal(buffer.readUInt32BE(20), size);
+  }
+});
+
+test('le guide de design recense toutes les variables CSS et les polices', async () => {
+  const css = await readFile(new URL('../css/design-system.css', import.meta.url), 'utf8');
+  const doc = await readFile(new URL('../docs/DESIGN_TOKENS.md', import.meta.url), 'utf8');
+
+  const variables = new Set(css.match(/--[a-z-]+(?=\s*:)/g) || []);
+  assert.ok(variables.size > 20, 'la feuille de design doit contenir les jetons attendus');
+  for (const variable of variables) {
+    assert.ok(doc.includes(variable), `Variable absente du guide de design : ${variable}`);
+  }
+
+  for (const family of ['Inter', 'Merriweather', 'Playfair Display']) {
+    assert.ok(doc.includes(family), `Police absente du guide : ${family}`);
+  }
+  assert.match(doc, /APP_VERSION/);
 });

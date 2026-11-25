@@ -14,6 +14,10 @@ Application liturgique anglicane **trilingue** (Français / English / Kiswahili)
 
 Les textes **français et anglais** sont reproduits dans leur forme canonique issue des livres de prière : aucune traduction mot à mot et aucune modernisation des formes anciennes (*which art*, *thy*, *Notre Père qui es aux cieux*…). Le **swahili** n'est rédigé que pour les étapes absentes des éditions FR et EN. Les extraits du lectionnaire encore provisoires sont marqués `provenance: 'provisoire'` et seront remplacés par les ouvrages complets livrés en v2. Règles détaillées : `docs/TRANSLATION_POLICY.md`.
 
+## Personnalisation visuelle
+
+Polices, tailles, couleurs clair/sombre, valeurs en dur et logo : guide complet dans `docs/DESIGN_TOKENS.md`. Le logo officiel `assets/icons/logo EAC Goma.png` sert de favicon, d'icône installable et d'emblème ; les versions carrées sont régénérées avec `scripts/generate-icons.ps1`.
+
 ## Architecture
 
 Application **statique**, sans framework ni build : modules ES natifs.
@@ -80,6 +84,8 @@ Voir `Audit-Anglican-Liturgy-App-2026-11-10.pdf` pour l'audit technique du 10 no
 - **2026-11-24** — Mises à jour visibles sur les appareils installés : service worker v3 puis v4, ressources de l'app servies en `network-first`, anciens caches supprimés à l'activation.
 - **2026-11-24** — Date de l'appareil suivie en temps réel (minuit local, retour d'onglet, reprise après veille) sans écraser une date simulée.
 - **2026-11-24** — Toutes les icônes d'interface (emoji, flèches, coches, pastilles) remplacées par des icônes Font Awesome 6 (`fa-solid`, `aria-hidden="true"`). Cache PWA en v4 pour diffusion immédiate.
+- **2026-11-25** — Logo officiel du Diocèse (`logo EAC Goma.png`) utilisé comme favicon, icône installable (192/512) et emblème d'en-tête. Génération des versions carrées via `scripts/generate-icons.ps1`. Cache PWA v5.
+- **2026-11-25** — Guide complet de personnalisation visuelle : `docs/DESIGN_TOKENS.md` (polices, tailles, couleurs clair/sombre, valeurs en dur, procédure de modification).
 
 ## Licence / usage
 

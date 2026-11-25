@@ -2,7 +2,7 @@
  * Service Worker Offline-First — Diocèse Anglican de Goma
  * 100% Hors-Ligne pour les paroisses du Nord-Kivu et de la RDC
  *
- * Stratégie (v4) :
+ * Stratégie (v5) :
  *  - Ressources de l'app (HTML, CSS, JS, icônes locales) : network-first.
  *    Cela garantit que chaque correction est visible dès qu'elle est publiée :
  *    aucun CSS/JS périmé ne peut rester bloqué dans un cache cache-first.
@@ -11,7 +11,7 @@
  *  - Le nom du cache est versionné : chaque release supprime l'ancien cache.
  */
 
-const APP_VERSION = 'v4';
+const APP_VERSION = 'v5';
 const CACHE_NAME = `anglican-liturgy-${APP_VERSION}`;
 
 const STATIC_ASSETS = [
@@ -30,7 +30,9 @@ const STATIC_ASSETS = [
   './js/data/holy-communion.js',
   './js/data/daily-offices.js',
   './js/data/marriage-rite.js',
-  './assets/icons/icon-192.svg'
+  './assets/icons/favicon.png',
+  './assets/icons/icon-192.png',
+  './assets/icons/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
