@@ -74,6 +74,9 @@ export class AnglicanApp {
     //    utilise déjà la vue demandée par l'URL (rafraîchissement = même section).
     this.initRouter();
 
+    // 2 bis. Bouton retour physique Android (Capacitor, si disponible)
+    this.initAndroidBackButton();
+
     // 3. Écouter les changements d'état
     appState.subscribe(state => this.onStateChange(state));
 
@@ -92,6 +95,7 @@ export class AnglicanApp {
   initRouter() {
     if (typeof window === 'undefined') return;
 
+    this.navigationDepth = 0;
     const deepLink = parseRoute(window.location.hash);
     if (Object.keys(deepLink).length) appState.set(deepLink);
 
@@ -112,6 +116,27 @@ export class AnglicanApp {
     this.suppressRoutePush = false;
   }
 
+  /**
+   * Sur Android, le bouton retour matériel n'utilise pas l'historique du WebView.
+   * Capacitor expose le plugin App via le bridge global : aucune importation
+   * bare module n'est nécessaire dans cette application sans bundler.
+   */
+  initAndroidBackButton() {
+    if (typeof window === 'undefined') return;
+
+    const appPlugin = window.Capacitor?.Plugins?.App;
+    if (!appPlugin || typeof appPlugin.addListener !== 'function') return;
+
+    appPlugin.addListener('backButton', () => {
+      if ((this.navigationDepth || 0) > 0) {
+        this.navigationDepth -= 1;
+        window.history.back();
+        return;
+      }
+      if (typeof appPlugin.exitApp === 'function') appPlugin.exitApp();
+    });
+  }
+
   /** Écrit la vue courante dans l'historique (une entrée par navigation). */
   syncUrl(previous, state) {
     if (!previous || this.suppressRoutePush || typeof window === 'undefined') return;
@@ -129,6 +154,7 @@ export class AnglicanApp {
       // file:// ou navigateur bridé : affecter la hash crée aussi une entrée d'historique.
       window.location.hash = hash;
     }
+    this.navigationDepth = (this.navigationDepth || 0) + 1;
   }
 
   registerServiceWorker() {

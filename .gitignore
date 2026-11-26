@@ -2,6 +2,23 @@
 node_modules/
 .vscode/
 
+# Dossier web généré pour Capacitor
+www/
+
+# Builds et fichiers locaux Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+
+# Signature (ne jamais committer)
+*.keystore
+*.jks
+key.properties
+android/key.properties
+
 # Documents sources et rapports (non nécessaires au déploiement)
 Sources/
 *.pdf

@@ -589,8 +589,9 @@ test('le cache PWA est versionné et livrable (mise à jour possible)', async ()
   const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
   const app = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
 
-  assert.match(sw, /APP_VERSION\s*=\s*'v9'/);
+  assert.match(sw, /APP_VERSION\s*=\s*'v10'/);
   assert.match(sw, /CACHE_NAME\s*=\s*`anglican-liturgy-\$\{APP_VERSION\}`/);
+  assert.match(sw, /'\.\/js\/data\/canonical-prayers\.js'/);
   assert.match(sw, /request\.mode === 'navigate'[\s\S]*networkFirst/);
   assert.match(sw, /isSameOrigin \|\| request\.mode === 'navigate'[\s\S]*networkFirst/);
   assert.match(sw, /staleWhileRevalidate/);
@@ -598,6 +599,28 @@ test('le cache PWA est versionné et livrable (mise à jour possible)', async ()
   assert.match(sw, /type === 'SKIP_WAITING'/);
   assert.match(app, /registration\.addEventListener\('updatefound'/);
   assert.match(app, /showUpdateBanner/);
+});
+
+test('la configuration Android Capacitor est prête pour la 0.0.1', async () => {
+  const config = JSON.parse(await readFile(new URL('../capacitor.config.json', import.meta.url), 'utf8'));
+  const script = await readFile(new URL('../scripts/prepare-web.mjs', import.meta.url), 'utf8');
+  const app = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
+  const gradle = await readFile(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
+  const manifest = JSON.parse(await readFile(new URL('../manifest.json', import.meta.url), 'utf8'));
+  const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+
+  assert.equal(pkg.version, '0.0.1');
+  assert.match(gradle, /applicationId "org\.anglican\.goma\.liturgie"/);
+  assert.match(gradle, /versionCode 1/);
+  assert.match(gradle, /versionName "0\.0\.1"/);
+  assert.equal(config.appId, 'org.anglican.goma.liturgie');
+  assert.equal(config.appName, 'Liturgie Goma');
+  assert.equal(config.webDir, 'www');
+  assert.match(script, /'js'/);
+  assert.match(script, /'assets'/);
+  assert.match(app, /initAndroidBackButton/);
+  assert.match(app, /backButton/);
+  assert.ok(manifest.icons.every(icon => icon.purpose === 'any maskable'));
 });
 
 test('la mise à jour contourne le cache HTTP et est vérifiée régulièrement', async () => {

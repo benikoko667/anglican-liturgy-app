@@ -1,0 +1,8 @@
+{
+  "appId": "org.anglican.goma.liturgie",
+  "appName": "Liturgie Goma",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}

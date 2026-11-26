@@ -127,6 +127,50 @@ npm test
 
 Les tests couvrent la structure des données, le rendu dans les trois langues et pour les deux rôles, le lectionnaire, les prières canoniques, l’accessibilité, le routage, le suivi de date et la PWA.
 
+## Android (Capacitor)
+
+La version **0.0.1** cible un APK Android autonome : les fichiers web sont embarqués dans l’application, qui fonctionne hors ligne sans serveur.
+
+### Prérequis
+
+- JDK 17
+- Android Studio avec un SDK Android récent (35+)
+- Node et npm (déjà disponibles dans l’environnement de développement)
+
+### Commandes
+
+```bash
+npm run cap:sync   # reconstruit www/ puis synchronise le projet Android
+npm run cap:open   # ouvre le projet dans Android Studio
+```
+
+Le projet natif se trouve dans `android/`. Pour obtenir l’APK de test :
+
+1. Ouvrir Android Studio via `npm run cap:open`.
+2. Lancer `Build > Make Project` ou exécuter l’application sur un appareil/émulateur.
+3. L’APK debug est généré dans `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+### Configuration
+
+| Fichier | Rôle |
+| --- | --- |
+| `capacitor.config.json` | `appId` = `org.anglican.goma.liturgie`, `appName` = `Liturgie Goma`, `webDir` = `www` |
+| `scripts/prepare-web.mjs` | Copie uniquement les fichiers servis dans `www/` |
+| `android/app/build.gradle` | `versionCode 1`, `versionName "0.0.1"` |
+| `js/app.js` | Branche le bouton retour matériel Android sur l’historique de l’application |
+
+Le dossier `www/` est généré et ignoré par Git. Les PDF de `Sources/`, les tests et `node_modules/` ne sont pas embarqués dans l’APK.
+
+### Mises à jour
+
+Toute modification des fichiers web doit être suivie de :
+
+1. `npm run cap:sync` ;
+2. un incrément de `APP_VERSION` dans `sw.js` ;
+3. un incrément de `versionCode` dans `android/app/build.gradle` avant de distribuer un nouvel APK.
+
+> Pour un hors-ligne complet lors de la première ouverture, les polices Google et Font Awesome devront être embarquées localement plutôt que chargées depuis leur CDN.
+
 ## Usage
 
 Contenus liturgiques destinés à l’usage pastoral du Diocèse Anglican de Goma.
