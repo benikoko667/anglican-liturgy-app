@@ -50,6 +50,7 @@ Puis ouvrir : <http://localhost:8000>.
 | Lancer le serveur local | `python -m http.server 8000` |
 | Lancer les tests | `npm test` |
 | Régénérer les icônes carrées | `powershell -ExecutionPolicy Bypass -File scripts/generate-icons.ps1` |
+| Régénérer les icônes Android | `powershell -ExecutionPolicy Bypass -File scripts/generate-android-icons.ps1` |
 
 La suite de tests vérifie notamment le rendu des vues dans les trois langues, les prières canoniques, le routage, le calcul des dates, l’accessibilité, les icônes Font Awesome et le cycle de mise à jour PWA.
 
@@ -158,6 +159,7 @@ Le projet natif se trouve dans `android/`. Pour obtenir l’APK de test :
 | `scripts/prepare-web.mjs` | Copie uniquement les fichiers servis dans `www/` |
 | `android/app/build.gradle` | `versionCode 1`, `versionName "0.0.1"` |
 | `js/app.js` | Branche le bouton retour matériel Android sur l’historique de l’application |
+| `scripts/generate-android-icons.ps1` | Génère les icônes launcher et adaptatives depuis le logo officiel |
 
 Le dossier `www/` est généré et ignoré par Git. Les PDF de `Sources/`, les tests et `node_modules/` ne sont pas embarqués dans l’APK.
 

@@ -604,6 +604,7 @@ test('le cache PWA est versionné et livrable (mise à jour possible)', async ()
 test('la configuration Android Capacitor est prête pour la 0.0.1', async () => {
   const config = JSON.parse(await readFile(new URL('../capacitor.config.json', import.meta.url), 'utf8'));
   const script = await readFile(new URL('../scripts/prepare-web.mjs', import.meta.url), 'utf8');
+  const androidIcons = await readFile(new URL('../scripts/generate-android-icons.ps1', import.meta.url), 'utf8');
   const app = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
   const gradle = await readFile(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
   const manifest = JSON.parse(await readFile(new URL('../manifest.json', import.meta.url), 'utf8'));
@@ -618,6 +619,7 @@ test('la configuration Android Capacitor est prête pour la 0.0.1', async () => 
   assert.equal(config.webDir, 'www');
   assert.match(script, /'js'/);
   assert.match(script, /'assets'/);
+  assert.match(androidIcons, /ic_launcher_foreground\.png/);
   assert.match(app, /initAndroidBackButton/);
   assert.match(app, /backButton/);
   assert.ok(manifest.icons.every(icon => icon.purpose === 'any maskable'));
