@@ -605,12 +605,16 @@ test('la configuration Android Capacitor est prête pour la 0.0.1', async () => 
   const config = JSON.parse(await readFile(new URL('../capacitor.config.json', import.meta.url), 'utf8'));
   const script = await readFile(new URL('../scripts/prepare-web.mjs', import.meta.url), 'utf8');
   const androidIcons = await readFile(new URL('../scripts/generate-android-icons.ps1', import.meta.url), 'utf8');
+  const setup = await readFile(new URL('../docs/ANDROID_SETUP.md', import.meta.url), 'utf8');
   const app = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
   const gradle = await readFile(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
   const manifest = JSON.parse(await readFile(new URL('../manifest.json', import.meta.url), 'utf8'));
   const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
 
   assert.equal(pkg.version, '0.0.1');
+  assert.match(pkg.scripts['android:build'], /assembleDebug/);
+  assert.match(pkg.scripts['android:install'], /adb install/);
+  assert.match(setup, /sdkmanager/);
   assert.match(gradle, /applicationId "org\.anglican\.goma\.liturgie"/);
   assert.match(gradle, /versionCode 1/);
   assert.match(gradle, /versionName "0\.0\.1"/);

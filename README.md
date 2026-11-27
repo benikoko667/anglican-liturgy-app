@@ -135,21 +135,24 @@ La version **0.0.1** cible un APK Android autonome : les fichiers web sont embar
 ### Prérequis
 
 - JDK 17
-- Android Studio avec un SDK Android récent (35+)
+- SDK Android en ligne de commande (35+) — **Android Studio est facultatif**, voir [`docs/ANDROID_SETUP.md`](docs/ANDROID_SETUP.md)
 - Node et npm (déjà disponibles dans l’environnement de développement)
 
 ### Commandes
 
 ```bash
-npm run cap:sync   # reconstruit www/ puis synchronise le projet Android
-npm run cap:open   # ouvre le projet dans Android Studio
+npm run android:build    # synchronise puis génère l’APK debug
+npm run android:install  # installe l’APK sur l’appareil branché
+npm run android:run      # build + install + lancement via adb
 ```
 
-Le projet natif se trouve dans `android/`. Pour obtenir l’APK de test :
+Le projet natif se trouve dans `android/`. L’APK debug est généré dans :
 
-1. Ouvrir Android Studio via `npm run cap:open`.
-2. Lancer `Build > Make Project` ou exécuter l’application sur un appareil/émulateur.
-3. L’APK debug est généré dans `android/app/build/outputs/apk/debug/app-debug.apk`.
+```text
+android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+Android Studio n’est pas nécessaire. Si vous l’avez installé, `npm run cap:open` ouvre tout de même le projet dans l’IDE.
 
 ### Configuration
 
