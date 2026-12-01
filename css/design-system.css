@@ -117,6 +117,21 @@ body.font-xlarge {
   padding: 0;
 }
 
+/**
+ * Le WebView Android agrandit parfois le texte tout seul (font boosting)
+ * lorsqu'il détecte de longues lignes. On garde la taille demandée par la
+ * feuille de style : l'utilisateur dispose déjà des boutons A- / A+ et du
+ * zoom natif du navigateur.
+ */
+html {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   font-family: var(--font-sans);
   font-size: var(--text-base-size);
@@ -124,11 +139,35 @@ body {
   color: var(--text-main);
   background-color: var(--bg-primary);
   min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.25s ease, color 0.25s ease;
   user-select: auto;
+}
+
+/* Aucune image ne doit élargir la page au-delà de l'écran. */
+img,
+svg,
+video {
+  max-width: 100%;
+}
+
+/* Le contenu liturgique peut contenir des mots très longs (kiswahili). */
+p,
+h1,
+h2,
+h3,
+h4,
+span,
+li,
+.sacred-content {
+  overflow-wrap: break-word;
 }
 
 /* Utilitaires typographiques */
@@ -153,6 +192,9 @@ button {
   background: transparent;
   transition: all 0.2s ease;
   min-height: 44px;
+  max-width: 100%;
+  /* Supprime le zoom au double-tap sans bloquer le zoom volontaire. */
+  touch-action: manipulation;
 }
 
 /* Indicateur de focus clavier visible sur tous les contrôles */

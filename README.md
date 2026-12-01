@@ -12,6 +12,7 @@ C’est une application **statique** : aucun framework, aucun build, modules ES 
 - Contenu adapté au rôle : prêtre / officiant ou assemblée / fidèle.
 - Rite du mariage avec symboles coutumiers congolais.
 - Thème clair / sanctuaire nocturne et trois tailles de police.
+- Affichage mobile statique au 1:1, sans zoom automatique : en-tête réorganisé, zones tactiles de 44 px, encoches et barre gestuelle prises en compte.
 - Liturgie calculée à partir de la **date de l’appareil**, avec suivi du minuit et du retour d’onglet.
 - Liens profonds : la vue, le culte, l’étape et la date sont reflétés dans l’URL.
 - PWA installable : cache versionné, mise à jour automatique et page de réinitialisation dédiée.

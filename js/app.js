@@ -696,9 +696,9 @@ export class AnglicanApp {
 
     outputContainer.style.display = 'block';
     outputContainer.innerHTML = `
-      <div style="background-color: var(--bg-card); border: 2px solid var(--color-canonical-gold); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-md); margin-top: 24px;">
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
-          <h3 style="font-size: 19px; font-weight: 800; color: var(--color-canonical-gold);">
+      <div class="compiled-rite-box" style="background-color: var(--bg-card); border: 2px solid var(--color-canonical-gold); border-radius: var(--radius-md); padding: clamp(14px, 4vw, 24px); box-shadow: var(--shadow-md); margin-top: 24px;">
+        <div class="compiled-rite-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+          <h3 style="font-size: clamp(17px, 4.4vw, 19px); font-weight: 800; line-height: 1.3; color: var(--color-canonical-gold);">
             <i class="fa-solid fa-ring" aria-hidden="true"></i> ${data.title[lang]} — ${groomName} & ${brideName}
           </h3>
           <span class="pill-tag" style="background-color: var(--color-canonical-gold); color: #111827; font-weight: 800;">${riteLabels.ready}</span>

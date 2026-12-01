@@ -392,8 +392,8 @@ export class UIRenderer {
 
         <!-- Titre du Service -->
         <div style="margin-bottom: 16px;">
-          <h2 style="font-size: 24px; font-weight: 800; color: var(--text-main);">${service.title[lang]}</h2>
-          <p style="font-size: 14px; color: var(--text-muted); font-style: italic;">${service.subtitle[lang]}</p>
+          <h2 style="font-size: clamp(20px, 5vw, 24px); font-weight: 800; line-height: 1.3; color: var(--text-main);">${service.title[lang]}</h2>
+          <p style="font-size: clamp(13px, 3.6vw, 14px); color: var(--text-muted); font-style: italic;">${service.subtitle[lang]}</p>
         </div>
 
         <!-- Navigation Stepper (Onglets d'étapes) -->
@@ -487,7 +487,7 @@ export class UIRenderer {
         </div>
 
         <div style="margin-bottom: 20px;">
-          <h2 style="font-size: 22px; font-weight: 800; color: var(--text-main);">${officeData.title[lang]}</h2>
+          <h2 style="font-size: clamp(19px, 4.8vw, 22px); font-weight: 800; line-height: 1.3; color: var(--text-main);">${officeData.title[lang]}</h2>
           ${officeData.subtitle ? `<p style="font-size: 13px; color: var(--text-muted); font-style: italic; margin-top: 4px;">${officeData.subtitle[lang]}</p>` : ''}
         </div>
 
@@ -600,13 +600,13 @@ export class UIRenderer {
         </div>
 
         <div class="marriage-card-box">
-          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 8px;">${labels.title}</h2>
+          <h2 style="font-size: clamp(18px, 4.6vw, 20px); font-weight: 800; line-height: 1.3; margin-bottom: 8px;">${labels.title}</h2>
           <p style="font-size: 13px; color: var(--text-muted); font-style: italic; margin-bottom: 20px;">
             « ${data.preface[lang]} »
           </p>
 
           <form id="marriage-compiler-form">
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 18px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px; margin-bottom: 18px;">
               <div class="form-group-marriage">
                 <label class="form-label-marriage">${labels.groomName}</label>
                 <input type="text" id="groom-name" class="marriage-input" value="Jean" />
@@ -617,7 +617,7 @@ export class UIRenderer {
               </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-bottom: 20px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 20px; margin-bottom: 20px;">
               <!-- Champs Obligatoires (Slide 12) -->
               <div>
                 <h4 class="marriage-section-title">${labels.reqFields}</h4>
@@ -708,7 +708,7 @@ export class UIRenderer {
         </div>
 
         <div style="margin-bottom: 20px;">
-          <h2 style="font-size: 22px; font-weight: 800; color: var(--text-main);">${labels.title}</h2>
+          <h2 style="font-size: clamp(19px, 4.8vw, 22px); font-weight: 800; line-height: 1.3; color: var(--text-main);">${labels.title}</h2>
           <p style="font-size: 13px; color: var(--text-muted);">${labels.subtitle}</p>
         </div>
 
@@ -762,7 +762,7 @@ export class UIRenderer {
           <div style="display: grid; gap: 12px;">
             ${AFRICAN_COMMEMORATIONS.map(c => `
               <div style="padding: 14px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                <div class="calendar-commemoration-row" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
                   <span style="font-weight: 800; font-size: 15px; color: #B91C1C;">${c.day} / ${c.month} — ${c.title[lang]}</span>
                   <span class="color-indicator-pill" style="background-color: ${c.color === 'RED' ? '#C62828' : '#D4AF37'}; color: ${contrastText(c.color === 'RED' ? '#C62828' : '#D4AF37')}; font-size: 10px;">${c.color}</span>
                 </div>

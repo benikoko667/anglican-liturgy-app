@@ -272,6 +272,34 @@ test('l’interface respecte les règles d’accessibilité minimales', async ()
   assert.match(components, /\.bottom-nav-item\.active[\s\S]{0,120}var\(--color-gold-text\)/);
 });
 
+test('la mise en page mobile est statique, sans zoom automatique ni débordement', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const design = await readFile(new URL('../css/design-system.css', import.meta.url), 'utf8');
+  const responsive = await readFile(new URL('../css/responsive.css', import.meta.url), 'utf8');
+
+  // Viewport natif : largeur de l'appareil, zoom utilisateur conservé, encoches gérées.
+  assert.match(html, /name="viewport"/);
+  assert.match(html, /width=device-width/);
+  assert.match(html, /initial-scale=1(?:\.0)?/);
+  assert.match(html, /user-scalable=yes/);
+  assert.match(html, /viewport-fit=cover/);
+
+  // Le WebView Android ne doit pas gonfler le texte de son propre chef.
+  assert.match(design, /-webkit-text-size-adjust:\s*100%/);
+  assert.match(design, /text-size-adjust:\s*100%/);
+  assert.match(design, /overflow-x:\s*clip/);
+
+  // Zones tactiles : aucune réduction sous 44 px sur mobile.
+  assert.doesNotMatch(responsive, /min-height:\s*(?:2[0-9]|3[0-9])px/);
+
+  // Encoches et barre gestuelle prises en compte.
+  assert.match(responsive, /env\(safe-area-inset-bottom/);
+  assert.match(responsive, /env\(safe-area-inset-top/);
+
+  // L'en-tête se réorganise en deux rangées au lieu de déborder.
+  assert.match(responsive, /grid-template-areas:\s*[\s\S]{0,120}"brand lang"[\s\S]{0,80}"tools tools"/);
+});
+
 // ---------- Tests du lectionnaire triennal (Partie 10) ----------
 test('le lectionnaire propose des évangiles distincts pour A, B et C dans chaque saison', () => {
   const seasons = ['HATUA', 'KUJA', 'KUZALIWA', 'KUFUNGA', 'PASAKA', 'PENTEKOTE', 'TRINITE'];
