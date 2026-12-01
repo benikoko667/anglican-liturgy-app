@@ -4,7 +4,7 @@ Android Studio n’est **pas obligatoire**. Le code s’édit dans VS Code ; la 
 
 Ce qui est réellement requis :
 
-- **JDK 17**
+- **JDK 21** (Capacitor 7 compile ses modules avec `sourceCompatibility 21`)
 - **Android SDK** en ligne de commande :
   - `platform-tools` (fournit `adb`)
   - `platforms;android-35`
@@ -64,7 +64,7 @@ La dernière commande doit afficher `True`.
 Le JDK installé sur cette machine est dans `%LOCALAPPDATA%`, pas dans `Program Files` :
 
 ```powershell
-$env:JAVA_HOME = "$env:LOCALAPPDATA\Java\jdk-17"
+$env:JAVA_HOME = "$env:LOCALAPPDATA\Java\jdk-21"
 $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
 $env:Path = "$env:JAVA_HOME\bin;$env:ANDROID_HOME\cmdline-tools\latest\bin;$env:ANDROID_HOME\platform-tools;$env:Path"
 ```
@@ -72,7 +72,7 @@ $env:Path = "$env:JAVA_HOME\bin;$env:ANDROID_HOME\cmdline-tools\latest\bin;$env:
 Pour rendre ces variables permanentes pour l’utilisateur (à faire une seule fois) :
 
 ```powershell
-$javaHome = "$env:LOCALAPPDATA\Java\jdk-17"
+$javaHome = "$env:LOCALAPPDATA\Java\jdk-21"
 $sdk = "$env:LOCALAPPDATA\Android\Sdk"
 [Environment]::SetEnvironmentVariable("JAVA_HOME", $javaHome, "User")
 [Environment]::SetEnvironmentVariable("ANDROID_HOME", $sdk, "User")
@@ -84,7 +84,7 @@ foreach ($p in @("$javaHome\bin", "$sdk\cmdline-tools\latest\bin", "$sdk\platfor
 [Environment]::SetEnvironmentVariable("Path", $path, "User")
 ```
 
-> Gradle 8.11.1 / AGP 8.7.2 **ne supportent pas Java 27**. Si plusieurs JDK sont installés, `JAVA_HOME` doit pointer vers le 17.
+> Capacitor 7 exige Java 21. Gradle 8.11.1 / AGP 8.7.2 **ne supportent pas Java 27**. Si plusieurs JDK sont installés, `JAVA_HOME` doit pointer vers le 21.
 
 ## 3. Installer les paquets SDK
 
@@ -116,7 +116,7 @@ npm run android:build
 
 Le wrapper Gradle (`gradle-8.11.1`) est téléchargé automatiquement au premier lancement. Le délai réseau du wrapper a été porté à 120 s dans `android/gradle/wrapper/gradle-wrapper.properties` pour les connexions lentes.
 
-Le dossier utilisateur contient un `é` (`Béni`). AGP refuse normalement un chemin non ASCII sur Windows ; `android/gradle.properties` contient donc `android.overridePathCheck=true`.
+Le dossier utilisateur contient un `é` (`Béni`). AGP refuse normalement un chemin non ASCII sur Windows ; `android/gradle.properties` contient donc `android.overridePathCheck=true`. La même configuration force IPv4 pour Gradle (`-Djava.net.preferIPv4Stack=true`), car la résolution IPv6 de `dl.google.com` peut échouer selon le réseau.
 
 APK généré :
 
@@ -149,7 +149,7 @@ adb logcat
 
 | Symptôme | Action |
 | --- | --- |
-| `JAVA_HOME is not set` | Définir `JAVA_HOME` vers `%LOCALAPPDATA%\Java\jdk-17`, pas vers un JDK 27. |
+| `JAVA_HOME is not set` | Définir `JAVA_HOME` vers `%LOCALAPPDATA%\Java\jdk-21`, pas vers un JDK 27. |
 | `SDK location not found` | Définir `ANDROID_HOME` vers `AppData\Local\Android\Sdk`. |
 | `adb n’est pas reconnu` | Ajouter `%ANDROID_HOME%\platform-tools` au `Path`. |
 | `sdkmanager` affiche un avertissement de dépréciation | Utiliser `android.exe --no-metrics sdk install ...`. |
