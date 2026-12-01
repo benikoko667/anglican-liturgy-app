@@ -536,7 +536,10 @@ export class AnglicanApp {
     // 1. Délégation globale des clics
     document.addEventListener('click', (e) => {
       const target = e.target.closest('[data-action], [data-view], [data-lang], [data-role]');
-      if (!target) return;
+      // `body[data-role]` est un hook CSS (thème rôle), pas un contrôle cliquable.
+      // Sans cette garde, tout clic non géré empêche le comportement par défaut
+      // (ex. soumission du formulaire de mariage).
+      if (!target || target === document.body) return;
 
       // Changement de langue
       if (target.dataset.lang) {

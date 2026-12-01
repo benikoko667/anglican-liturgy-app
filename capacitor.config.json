@@ -2,7 +2,9 @@
   "appId": "org.anglican.goma.liturgie",
   "appName": "Liturgie Goma",
   "webDir": "www",
+  "zoomEnabled": true,
   "android": {
-    "allowMixedContent": false
+    "allowMixedContent": false,
+    "zoomEnabled": true
   }
 }

@@ -239,6 +239,53 @@ test('le scroll n’est remonté que lors d’un vrai changement de vue', async 
   assert.match(source, /top: resetScroll \? 0 : scrollY/);
 });
 
+test('un clic hors contrôle ne doit pas empêcher la soumission du rite de mariage', async () => {
+  const source = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
+  // body[data-role] est un hook CSS : le délégateur de clic ne doit jamais le traiter comme contrôle.
+  assert.match(source, /if \(!target \|\| target === document\.body\) return;/);
+
+  const { AnglicanApp } = await import('../js/app.js');
+  const originalDocument = globalThis.document;
+  const listeners = {};
+  const form = {
+    id: 'marriage-compiler-form',
+    querySelectorAll: () => []
+  };
+  const output = { innerHTML: '', style: { display: 'none' }, scrollIntoView() {} };
+  const btn = { type: 'submit', className: 'compile-marriage-btn' };
+  globalThis.document = {
+    body: { dataset: { role: 'congregation' }, setAttribute() {}, className: '' },
+    documentElement: { setAttribute() {}, lang: 'fr', style: {} },
+    getElementById: (id) => ({ 'marriage-compiler-form': form, 'compiled-marriage-output': output }[id] || null),
+    querySelector: (sel) => (sel === '.compile-marriage-btn' ? btn : null),
+    querySelectorAll: () => [],
+    addEventListener(type, fn) { (listeners[type] ||= []).push(fn); }
+  };
+
+  try {
+    const app = Object.create(AnglicanApp.prototype);
+    app.compileMarriageRite = () => { output.innerHTML = '<div>ok</div>'; output.style.display = 'block'; };
+    app.attachEventListeners();
+
+    // Clic sur le bouton de compilation : le body[data-role] ne doit pas preventDefault.
+    let prevented = false;
+    const clickEvent = {
+      target: { closest(sel) { return sel.includes('[data-role]') ? globalThis.document.body : null; } },
+      preventDefault() { prevented = true; }
+    };
+    (listeners.click || []).forEach(fn => fn(clickEvent));
+    assert.equal(prevented, false);
+
+    // La soumission du formulaire doit compiler le rite.
+    const submitEvent = { target: form, preventDefault() { this.prevented = true; } };
+    (listeners.submit || []).forEach(fn => fn(submitEvent));
+    assert.equal(submitEvent.prevented, true);
+    assert.equal(output.style.display, 'block');
+  } finally {
+    globalThis.document = originalDocument;
+  }
+});
+
 test('les pastilles de couleur choisissent un texte contrasté', () => {
   assert.equal(contrastText('#D4AF37'), '#111827'); // or canonique
   assert.equal(contrastText('#2E7D32'), '#FFFFFF'); // vert
@@ -649,6 +696,8 @@ test('la configuration Android Capacitor est prête pour la 0.0.1', async () => 
   assert.equal(config.appId, 'org.anglican.goma.liturgie');
   assert.equal(config.appName, 'Liturgie Goma');
   assert.equal(config.webDir, 'www');
+  assert.equal(config.zoomEnabled, true);
+  assert.equal(config.android?.zoomEnabled, true);
   assert.match(script, /'js'/);
   assert.match(script, /'assets'/);
   assert.match(androidIcons, /ic_launcher_foreground\.png/);
