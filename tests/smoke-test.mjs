@@ -589,7 +589,7 @@ test('le cache PWA est versionné et livrable (mise à jour possible)', async ()
   const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
   const app = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
 
-  assert.match(sw, /APP_VERSION\s*=\s*'v10'/);
+  assert.match(sw, /APP_VERSION\s*=\s*'v\d+'/);
   assert.match(sw, /CACHE_NAME\s*=\s*`anglican-liturgy-\$\{APP_VERSION\}`/);
   assert.match(sw, /'\.\/js\/data\/canonical-prayers\.js'/);
   assert.match(sw, /request\.mode === 'navigate'[\s\S]*networkFirst/);

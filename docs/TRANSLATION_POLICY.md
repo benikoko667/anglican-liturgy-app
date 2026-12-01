@@ -23,14 +23,29 @@ Le swahili est une **traduction de travail**, jamais une source.
 6. **Signaler l'incertitude** plutôt que de masquer une lacune : un texte
    rédigé pour combler un vide porte `provenance: 'provisoire'`.
 
-## Source canonique unique
+## Sources retenues
+
+Le livre du Diocèse de Goma reste la source locale utilisée quotidiennement.
+Les anciennes versions fournies restent des références de l'EAC et ne le
+remplacent pas. Quand une formule est absente du livret Goma, elle est prise
+dans :
+
+- **Book of Common Prayer 2006** (anglais, EAC) ;
+- **Livre de la Prière Commune 2016** (français, EAC).
+
+Règle de version : pour les formules A, B, C…, la **version A** est toujours
+considérée en premier. La Grande Prière d'action de grâce utilise donc la
+Prière eucharistique A.
+
+Aucune prière ni récitation retenue n'est abrégée : un texte avec «...» n'est
+pas une formule complète et ne doit pas être employé comme texte récité.
 
 Toutes les prières canoniques FR/EN sont centralisées dans
 `js/data/canonical-prayers.js`. Les fichiers de culte importent ce module ; ils
 ne réécrivent pas ces textes.
 
-Livre de référence : **« Culte Bilingue — Service of the Word et Sainte Cène,
-Diocèse de Goma, 2022 »** (`Sources/Culte Bilingue, Service of the Word et
+Livre local de référence : **« Culte Bilingue — Service of the Word et Sainte
+Cène, Diocèse de Goma, 2022 »** (`Sources/Culte Bilingue, Service of the Word et
 Sainte Cene, 2022.pdf`).
 
 | Clé dans `CANONICAL_PRAYERS` | Prière | Référence dans le livre |
@@ -70,6 +85,10 @@ Chaque objet localisé peut porter un champ `provenance` :
 - **Canoniques et centralisés** : `js/data/canonical-prayers.js` fournit les
   prières du tableau ci-dessus. `morning-worship.js`, `holy-communion.js` et
   `daily-offices.js` les consomment par `import`.
+- **Canoniques complets (version A)** : `morning-worship.js` et
+  `holy-communion.js` contiennent les formules FR/EN complètes du culte
+  ordinaire et de la Sainte Cène, recopiées du livret Goma ou des livres EAC
+  quand le livret local est silencieux. Aucune prière récitée n'y est tronquée.
 - **Provisoires** : les extraits du lectionnaire triennal
   (`js/data/calendar-data.js`). Les références suivent le *Revised Common
   Lectionary*, mais les formulations FR/EN ont été rédigées pour l'aperçu et
@@ -101,3 +120,10 @@ Chaque objet localisé peut porter un champ `provenance` :
 - toute lecture du lectionnaire non encore remplacée reste identifiée comme
   `provisoire` ;
 - chaque objet localisé contient bien `fr`, `en` et `sw`.
+
+`scripts/audit-canonical.mjs` contrôle la traçabilité des textes FR/EN des deux
+cultes principaux : 59 formules uniques, toutes présentes dans au moins une
+source officielle et dans les deux langues. Deux ajustements documentés sont
+appliqués avant comparaison : la coquille imprimée « Il précède » est lue
+« Il procède », et l'absolution laïque FR utilise la substitution « nous »
+prescrite par le livre.

@@ -1,7 +1,13 @@
 /**
  * Culte du Matin / Morning Worship / Sala ya Asubui
- * Sources officielles : Culte Bilingue 2022 (p. 2-19) & Kitabu Cha Sala 1998 (p. 7-35)
- * Paroisse de la Trinité - Diocèse de Goma
+ * Sources officielles :
+ *  - Culte Bilingue, Diocèse de Goma, 2022 (usage local)
+ *  - Book of Common Prayer 2006 / Livre de la Prière Commune 2016 (EAC)
+ *
+ * Règle appliquée : chaque texte récité est complet et possède une colonne FR
+ * et une colonne EN recopiées des livres. Les versions A (première formule
+ * proposée) sont retenues en priorité. Aucun passage n'est tronqué avec «...».
+ * Le swahili reste une translation de ces textes, jamais une source.
  */
 
 import { CANONICAL_PRAYERS as CANON } from './canonical-prayers.js';
@@ -26,15 +32,15 @@ export const MORNING_WORSHIP_SERVICE = {
         en: '1. Welcome & Preparation',
         sw: '1. Mwanzo na Makaribisho'
       },
-      posture: 'STAND', // Debout
+      posture: 'STAND',
       items: [
         {
           speaker: 'LEADER',
           roleSpecific: false,
           rubric: {
-            fr: 'L\'officiant salue l\'assemblée debout devant l\'autel.',
-            en: 'The minister greets the congregation standing before the altar.',
-            sw: 'Kiongozi anasimama mbele ya madhabahu na kuwasalimu watu wote.'
+            fr: 'L’assemblée est debout. L’officiant salue le peuple.',
+            en: 'The people stand. The minister greets the congregation.',
+            sw: 'Watu wanasimama. Kiongozi anawasalimu.'
           },
           dialogue: [
             {
@@ -52,26 +58,26 @@ export const MORNING_WORSHIP_SERVICE = {
             },
             {
               speaker: 'LEADER',
-              fr: 'Voici le jour que le Seigneur a fait !',
-              en: 'This is the day that the Lord has made!',
-              sw: 'Hii ndiyo siku aliyoifanya Bwana!'
+              fr: 'Béni soit Dieu, le Père, le Fils et le Saint-Esprit.',
+              en: 'Blessed be God: Father, Son, and Holy Spirit.',
+              sw: 'Mbarikiwe Mungu, Baba, Mwana na Roho Mtakatifu.'
             },
             {
               speaker: 'PEOPLE',
               isResponse: true,
-              fr: 'Qu’il soit pour nous un sujet d’allégresse et de joie !',
-              en: 'Let us rejoice and be glad in it!',
-              sw: 'Tutaishangilia na kuifurahia!'
+              fr: 'Béni soit son règne, maintenant et à jamais. Amen.',
+              en: 'And blessed be his kingdom, now and for ever. Amen.',
+              sw: 'Mbarikiwe ufalme wake, sasa na hata milele. Amina.'
             }
           ]
         },
         {
-          speaker: 'LEADER',
-          roleSpecific: false,
+          speaker: 'ALL',
+          isResponse: true,
           content: {
-            fr: 'Bien-aimés dans le Seigneur, nous sommes rassemblés en présence du Dieu tout-puissant pour lui offrir notre louange et notre adoration, pour entendre sa sainte Parole, et pour lui confier les besoins du monde, de notre pays la République Démocratique du Congo, et de notre communauté.',
-            en: 'Beloved in the Lord, we are gathered in the presence of Almighty God to offer our praise and thanksgiving, to hear his holy Word, and to lift up the needs of the world, our nation DRC, and our parish.',
-            sw: 'Wapenzi katika Bwana, tumekusanyika mbele za Mungu Mwenyezi ili kumtolea sifa na heshima, kulisikia Neno lake takatifu, na kumuomba kwa ajili ya mahitaji ya dunia, nchi yetu ya Jamhuri ya Kidemokrasia ya Kongo na ushirika wetu.'
+            fr: 'Voici le jour que fit le Seigneur, qu’il soit pour nous jour de fête et de joie ! Psaume (118:24)',
+            en: 'I will say this is the day that the Lord has made: I will rejoice for He has made me glad.',
+            sw: 'Hii ndiyo siku aliyoifanya Bwana; tunaishangilia na kuifurahia!'
           }
         }
       ]
@@ -83,7 +89,7 @@ export const MORNING_WORSHIP_SERVICE = {
         en: '2. Confession & Absolution',
         sw: '2. Kukiri Zambi na Msamaha'
       },
-      posture: 'KNEEL', // À genoux
+      posture: 'KNEEL',
       items: [
         {
           speaker: 'LEADER',
@@ -110,13 +116,13 @@ export const MORNING_WORSHIP_SERVICE = {
           speaker: 'ABSOLUTION_BRANCH',
           isAbsolution: true,
           rubric: {
-            fr: 'Différence canonique majeure selon le rôle : Le prêtre prononce le pardon autoritatif au nom du Christ (« vous »). Le diacre ou laïc prie humblement pour l\'absolution commune (« nous »).',
-            en: 'Major canonical role distinction: The priest pronounces authoritative absolution ("you"). A deacon or lay leader uses the prayer of imploration ("us").',
-            sw: 'Agizo la kipekee: Kasisi anatangaza msamaha kwa mamlaka ("ninyi"). Diakoni au msomaji anaomba msamaha pamoja na wote ("sisi").'
+            fr: 'Différence canonique selon le rôle : le prêtre prononce le pardon au nom du Christ (« vous ») ; un diacre ou un laïc prie pour l’absolution commune (« nous »).',
+            en: 'Canonical role distinction: the priest pronounces absolution ("you"); a deacon or lay leader prays for common absolution ("us").',
+            sw: 'Agizo la kipekee: kasisi anatangaza msamaha kwa mamlaka ("ninyi"); diakoni au msomaji anaomba msamaha pamoja na wote ("sisi").'
           },
           priestVariant: {
             speaker: 'PRIEST',
-            speakerTitle: { fr: 'Le Prêtre / L\'Évêque', en: 'The Priest / Bishop', sw: 'Kasisi / Askofu' },
+            speakerTitle: { fr: 'Le Prêtre / L’Évêque', en: 'The Priest / Bishop', sw: 'Kasisi / Askofu' },
             ...CANON.absolutionPriest,
             sw: 'Mungu Mwenyezi, anayewasamehe wote wanaotubu kwa moyo wa kweli, awarehemu, awasamehe na kuwaokoa katika zambi zenu zote; awatie nguvu katika wema wote, na kuwafikisha kwenye uzima wa milele, kwa njia ya Yesu Kristo Bwana wetu.'
           },
@@ -139,32 +145,23 @@ export const MORNING_WORSHIP_SERVICE = {
     {
       id: 'mw_gloria',
       title: {
-        fr: '3. Cantique de Louange (Gloria / Kyrie)',
-        en: '3. Praise (Gloria in Excelsis / Kyrie)',
-        sw: '3. Wimbo wa Utukufu (Utukufu / Kyrie)'
+        fr: '3. Cantique de Louange (Gloria — version A)',
+        en: '3. Praise (Gloria — Version A)',
+        sw: '3. Wimbo wa Utukufu (Utukufu — toleo A)'
       },
-      posture: 'STAND', // Debout
+      posture: 'STAND',
       conditionalNote: {
-        fr: 'Règle liturgique : Le Gloria est proclamé avec allégresse durant les temps festifs et ordinaires. En temps de Carême (Violet), il est omis et remplacé par le Kyrie Eleison.',
-        en: 'Liturgical rule: The Gloria is sung with joy during festive and ordinary times. In Lent (Purple), it is omitted and replaced by the Kyrie Eleison.',
-        sw: 'Sheria ya liturjia: Utukufu unaimbwa kwa shangwe siku za kawaida na sikukuu. Wakati wa Kufunga (Zambarau), unakatwa na badala yake unaimbwa Bwana Uturehemu (Kyrie).'
+        fr: 'Version A du Gloria, première formule proposée par le livre. Aucune formule tronquée n’est utilisée.',
+        en: 'Version A of the Gloria, the first form given in the book. No truncated form is used.',
+        sw: 'Toleo A la Utukufu, sura ya kwanza iliyotolewa na kitabu. Hakuna sura iliyokatwa inayotumiwa.'
       },
       items: [
         {
           speaker: 'ALL',
-          seasonFilter: 'NOT_LENT',
+          isResponse: true,
           content: {
             ...CANON.gloria,
             sw: 'Utukufu kwa Mungu juu mbinguni, na amani duniani kwa watu aliowapenda! Tunakusifu, tunakuhimidi, tunakuabudu, tunakutukuza, tunakushukuru kwa ajili ya utukufu wako mkuu, Ee Bwana Mungu, Mfalme wa mbinguni, Mungu Baba Mwenyezi. Ee Bwana Yesu Kristo, Mwana wa pekee wa Baba, Mwana-Kondoo wa Mungu, uondoaye zambi za ulimwengu, pokea ombi letu. Wewe uliyeketi mkono wa kuume wa Baba, uturehemu. Kwa kuwa wewe peke yako u Mtakatifu, wewe peke yako u Bwana, wewe peke yako u Aliye Juu, Yesu Kristo, pamoja na Roho Mtakatifu, katika utukufu wa Mungu Baba. Amina!'
-          }
-        },
-        {
-          speaker: 'ALL',
-          seasonFilter: 'LENT_ONLY',
-          content: {
-            fr: 'Seigneur, prends pitié de nous. / O Christ, prends pitié de nous. / Seigneur, prends pitié de nous.',
-            en: 'Lord, have mercy upon us. / Christ, have mercy upon us. / Lord, have mercy upon us.',
-            sw: 'Bwana, uturehemu. / Kristo, uturehemu. / Bwana, uturehemu.'
           }
         }
       ]
@@ -172,44 +169,38 @@ export const MORNING_WORSHIP_SERVICE = {
     {
       id: 'mw_readings',
       title: {
-        fr: '4. Ministère de la Parole (Lectures & Lectionnaire)',
+        fr: '4. Ministère de la Parole (Lectures)',
         en: '4. Ministry of the Word (Readings)',
         sw: '4. Huduma ya Neno (Masomo ya Biblia)'
       },
-      posture: 'SIT', // Assis pour les premières lectures, debout pour l'évangile
+      posture: 'SIT',
       items: [
         {
           speaker: 'READER',
           roleSpecific: false,
           rubric: {
-            fr: 'L\'assemblée s\'assied pour la lecture de l\'Ancien Testament ou de l\'Épître.',
-            en: 'The congregation sits for the First Reading or Epistle.',
-            sw: 'Watu wote wanakaa chini kusikiliza somo la Agano la Kale au Waraka.'
+            fr: 'L’assemblée s’assied. Aucun texte biblique n’est abrégé : le lecteur annonce la lecture et la conclut par la formule du livre.',
+            en: 'The congregation sits. No scripture text is abbreviated: the reader announces the reading and concludes with the book’s form.',
+            sw: 'Watu wote wanakaa chini. Hakuna somo la Biblia linalokatwa; msomaji anaritangaza na kulimaliza kwa maneno ya kitabu.'
           },
           dialogue: [
             {
               speaker: 'READER',
-              fr: 'Lecture tirée du Livre du prophète Amos, chapitre 8, versets 4 à 7.',
-              en: 'A reading from the Book of the prophet Amos, chapter 8, verses 4 to 7.',
-              sw: 'Somo linatoka katika Kitabu cha Nabii Amosi, sura ya 8, mistari ya 4 hadi 7.'
+              fr: 'Lecture de__________.',
+              en: 'The Old Testament reading is taken from …, chapter… beginning at verse....',
+              sw: 'Somo linatoka katika Agano la Kale, sura ya …, kuanzia mstari wa ….'
             },
             {
               speaker: 'READER',
-              fr: '« Écoutez ceci, vous qui dévorez l’indigent, et qui ruinez les humbles du pays... L’Éternel l’a juré par la gloire de Jacob : Je n’oublierai jamais aucun de leurs actes. »',
-              en: '“Hear this, you that trample on the needy, and bring to ruin the poor of the land... The Lord has sworn by the pride of Jacob: Surely I will never forget any of their deeds.”',
-              sw: '« Sikilizeni hili, ninyi mnaotaka kuwameza maskini, na kuwakomesha wanyonge wa nchi... Bwana ameapa kwa fahari ya Yakobo, Hakika sitayasahau matendo yao hata milele. »'
-            },
-            {
-              speaker: 'READER',
-              fr: 'Ceci est la Parole du Seigneur.',
-              en: 'This is the Word of the Lord.',
+              fr: 'Parole du Seigneur.',
+              en: 'This is the word of the Lord',
               sw: 'Hili ndilo Neno la Bwana.'
             },
             {
               speaker: 'PEOPLE',
               isResponse: true,
-              fr: 'Nous rendons grâces à Dieu.',
-              en: 'Thanks be to God.',
+              fr: 'Nous rendons grâce à Dieu.',
+              en: 'Alleluia, Praise be to God',
               sw: 'Tumshukuru Mungu.'
             }
           ]
@@ -218,41 +209,35 @@ export const MORNING_WORSHIP_SERVICE = {
           speaker: 'READER',
           roleSpecific: false,
           rubric: {
-            fr: 'Tous se lèvent pour l\'Évangile de notre Seigneur Jésus-Christ.',
-            en: 'All stand for the Holy Gospel of our Lord Jesus Christ.',
-            sw: 'Watu wote wanasimama kwa ajili ya Injili Takatifu ya Bwana wetu Yesu Kristo.'
+            fr: 'Tous se lèvent pour l’Évangile.',
+            en: 'All stand for the Gospel.',
+            sw: 'Watu wote wanasimama kwa ajili ya Injili.'
           },
           dialogue: [
             {
               speaker: 'READER',
-              fr: 'Évangile de notre Seigneur Jésus-Christ selon saint Luc, chapitre 16.',
-              en: 'The Holy Gospel of our Lord Jesus Christ according to Saint Luke, chapter 16.',
-              sw: 'Injili Takatifu ya Bwana wetu Yesu Kristo kama ilivyoandikwa na Mtakatifu Luka, sura ya 16.'
+              fr: 'Evangile de Jésus Christ, selon__________.',
+              en: 'We stand to hear the good news of our salvation, as it is written in the Gospel according to Saint…, chapter…, beginning to read at verse…',
+              sw: 'Injili ya Yesu Kristo, kama ilivyoandikwa na Mtakatifu …, sura ya …, kuanzia mstari wa ….'
             },
             {
               speaker: 'PEOPLE',
               isResponse: true,
-              fr: 'Gloire à toi, Seigneur Jésus !',
-              en: 'Glory to you, Lord Christ!',
+              fr: 'Gloire à Toi, Seigneur.',
+              en: 'Glory to you, Lord Christ.',
               sw: 'Utukufu uwe kwako, Ee Bwana!'
             },
             {
               speaker: 'READER',
-              fr: '« Jésus dit à ses disciples : Aucun serviteur ne peut servir deux maîtres... Vous ne pouvez servir Dieu et l\'Argent. »',
-              en: '“Jesus said to his disciples: No servant can serve two masters... You cannot serve God and wealth.”',
-              sw: '« Yesu akawaambia wanafunzi wake: Hakuna mtumishi awezaye kutumikia mabwana wawili... Hamwezi kumtumikia Mungu na mali. »'
-            },
-            {
-              speaker: 'READER',
-              fr: 'Acclamons l’Évangile du salut.',
-              en: 'The Gospel of the Lord.',
+              fr: 'Evangile du Seigneur. (ou bien: Acclamons la Parole de Dieu.)',
+              en: 'This is the Gospel of Christ',
               sw: 'Hii ndiyo Injili ya Bwana.'
             },
             {
               speaker: 'PEOPLE',
               isResponse: true,
-              fr: 'Louange à toi, Seigneur Jésus-Christ !',
-              en: 'Praise to you, Lord Jesus Christ!',
+              fr: 'Louange à toi, Seigneur Jésus !',
+              en: 'Alleluia. Praise be to Christ our Saviour.',
               sw: 'Sifa iwe kwako, Ee Kristo!'
             }
           ]
@@ -266,7 +251,7 @@ export const MORNING_WORSHIP_SERVICE = {
         en: '5. The Apostles’ Creed',
         sw: '5. Imani ya Mitume'
       },
-      posture: 'STAND', // Debout
+      posture: 'STAND',
       items: [
         {
           speaker: 'ALL',
@@ -281,11 +266,11 @@ export const MORNING_WORSHIP_SERVICE = {
     {
       id: 'mw_intercessions',
       title: {
-        fr: '6. Prières d’Intercession & Litanies pour la RDC',
-        en: '6. Intercessions & Prayers for the Nation (DRC)',
-        sw: '6. Maombi ya Maombezi na Amani ya Kongo'
+        fr: '6. Intercession (série A)',
+        en: '6. Intercessions (Series A)',
+        sw: '6. Maombi ya Maombezi (toleo A)'
       },
-      posture: 'KNEEL', // À genoux
+      posture: 'KNEEL',
       items: [
         {
           speaker: 'LEADER',
@@ -293,29 +278,113 @@ export const MORNING_WORSHIP_SERVICE = {
           dialogue: [
             {
               speaker: 'LEADER',
-              fr: 'Prions pour la paix et la consolation dans notre pays, la République Démocratique du Congo, et spécialement pour les populations meurtries du Nord-Kivu, de l’Ituri et de l’Est :',
-              en: 'Let us pray for peace and restoration in our nation, the Democratic Republic of Congo, and especially for the suffering communities of North Kivu, Ituri, and the East:',
-              sw: 'Tuombe kwa ajili ya amani na faraja katika nchi yetu ya Kongo, na hasa kwa ajili ya watu wanaoteseka katika Kivu ya Kaskazini, Ituri na sehemu zote za Mashariki:'
+              fr: 'Le Seigneur soit avec vous.',
+              en: 'The Lord be with you.',
+              sw: 'Bwana awe nanyi.'
             },
             {
               speaker: 'PEOPLE',
               isResponse: true,
-              fr: 'Seigneur de miséricorde, écoute notre prière et accorde ta paix à notre terre.',
-              en: 'Lord of mercy, hear our prayer and grant your peace to our land.',
-              sw: 'Ee Bwana wa rehema, usikie maombi yetu na uipe nchi yetu amani yako.'
+              fr: 'Et avec ton esprit.',
+              en: 'And also with you.',
+              sw: 'Awe na roho yako pia.'
             },
             {
               speaker: 'LEADER',
-              fr: 'Prions pour l\'Église de Dieu, pour notre Archevêque, notre Évêque du Diocèse de Goma, nos prêtres, nos diacres et tous les fidèles :',
-              en: 'Let us pray for the Church of God, for our Archbishop, our Bishop of Goma, our clergy, and all faithful people:',
-              sw: 'Tuombe kwa ajili ya Kanisa la Mungu, Askofu Mkuu, Askofu wetu wa Jimbo la Goma, makasisi, mashemasi na waumini wote:'
+              fr: 'Prions le Seigneur.',
+              en: 'Let us pray.',
+              sw: 'Tuombe Bwana.'
+            },
+            {
+              speaker: 'LEADER',
+              fr: 'Fais-nous voir, Seigneur, ton amour,',
+              en: 'Show us your mercy, O lord;',
+              sw: 'Utuonyeshe, Bwana, rehema yako;'
             },
             {
               speaker: 'PEOPLE',
               isResponse: true,
-              fr: 'Revêts tes serviteurs de justice et de ferveur pour proclamer l’Évangile de vérité.',
-              en: 'Clothe your ministers with righteousness and zeal to proclaim the Gospel of truth.',
-              sw: 'Uwavishe watumishi wako haki na bidii ya kutangaza Injili ya ukweli.'
+              fr: 'Et donne-nous ton salut.',
+              en: 'and grant us your salvation.',
+              sw: 'na utupe wokovu wako.'
+            },
+            {
+              speaker: 'LEADER',
+              fr: 'Revêts tes prêtres de justice,',
+              en: 'O lord, guide our president;',
+              sw: 'Ee Bwana, uongoze rais wetu;'
+            },
+            {
+              speaker: 'PEOPLE',
+              isResponse: true,
+              fr: 'Que tes fidèles crient de joie.',
+              en: 'and give him your wisdom and justice.',
+              sw: 'na umpe hekima na haki yako.'
+            },
+            {
+              speaker: 'LEADER',
+              fr: 'Donne la paix, Seigneur, à toute la création,',
+              en: 'May your ministers serve you faithfully;',
+              sw: 'Watumishi wako wakutumikie kwa uaminifu;'
+            },
+            {
+              speaker: 'PEOPLE',
+              isResponse: true,
+              fr: 'Toi seul peux nous donner de vivre en sûreté.',
+              en: 'and your royal people joyfully.',
+              sw: 'na watu wako wafurahie kutumika.'
+            },
+            {
+              speaker: 'LEADER',
+              fr: 'Seigneur, sois le gardien de cette nation,',
+              en: 'In the valley of the shadow of death;',
+              sw: 'Katika bonde la kivuli cha mauti;'
+            },
+            {
+              speaker: 'PEOPLE',
+              isResponse: true,
+              fr: 'Et guide-nous dans les voies de la justice et de la vérité.',
+              en: 'protect us with your rod and staff.',
+              sw: 'utulinde kwa fimbo na mkono wako.'
+            },
+            {
+              speaker: 'LEADER',
+              fr: 'Que ton chemin soit connu sur la terre,',
+              en: 'Like trees planted by the waterside;',
+              sw: 'Kama miti iliyopandwa kando ya maji;'
+            },
+            {
+              speaker: 'PEOPLE',
+              isResponse: true,
+              fr: 'Et ton salut parmi toutes les nations.',
+              en: 'grant us the fruit of your spirit.',
+              sw: 'utupe matunda ya Roho wako.'
+            },
+            {
+              speaker: 'LEADER',
+              fr: 'Que le pauvre ne soit pas oublié pour toujours,',
+              en: 'Send us out as the salt of the earth;',
+              sw: 'Tutume kama chumvi ya dunia;'
+            },
+            {
+              speaker: 'PEOPLE',
+              isResponse: true,
+              fr: 'Que jamais ne périsse l’espoir des malheureux.',
+              en: 'and as the light of the world.',
+              sw: 'na kama nuru ya ulimwengu.'
+            },
+            {
+              speaker: 'LEADER',
+              fr: 'Créé en nous un cœur pur, O Dieu,',
+              en: 'May the earth be filled with your glory;',
+              sw: 'Dunia ijae utukufu wako;'
+            },
+            {
+              speaker: 'PEOPLE',
+              isResponse: true,
+              fr: 'Que ton Saint-Esprit nous soutienne.',
+              en: 'as the waters cover the sea.',
+              sw: 'kama maji yanavyofunika bahari.'
             }
           ]
         },
@@ -323,9 +392,9 @@ export const MORNING_WORSHIP_SERVICE = {
           speaker: 'ALL',
           isResponse: true,
           rubric: {
-            fr: 'Tous récitent ensemble la Prière du Seigneur :',
-            en: 'All join together in praying the Lord’s Prayer:',
-            sw: 'Wote wanaomba pamoja Sala ya Bwana:'
+            fr: 'Et maintenant, comme nous l’avons appris du Sauveur, nous osons dire :',
+            en: 'As our saviour taught us, we are bold to pray:',
+            sw: 'Na sasa, kama Mwokozi alivyotufundisha, tuombe kwa ujasiri:'
           },
           content: {
             ...CANON.lordsPrayer,
@@ -341,33 +410,33 @@ export const MORNING_WORSHIP_SERVICE = {
         en: '7. Blessing & Dismissal',
         sw: '7. Baraka na Kuagana'
       },
-      posture: 'STAND', // Debout
+      posture: 'STAND',
       items: [
         {
           speaker: 'BLESSING_BRANCH',
           rubric: {
-            fr: 'En présence d’un prêtre ou de l’évêque, la bénédiction sacerdotale est donnée. Un laïc conclut par la grâce de 2 Corinthiens 13:13.',
-            en: 'In the presence of a priest or bishop, the priestly blessing is given. A lay person concludes with the grace of 2 Corinthians 13:14.',
-            sw: 'Mbele ya Kasisi au Askofu, baraka ya kichungaji inatolewa. Kiongozi mlei anamalizia kwa neema ya 2 Wakorintho 13:14.'
+            fr: 'En présence d’un prêtre ou de l’évêque, la bénédiction est donnée. Un laïc conclut par la grâce de 2 Corinthiens 13:14.',
+            en: 'In the presence of a priest or bishop, the blessing is given. A lay person concludes with the grace of 2 Corinthians 13:14.',
+            sw: 'Mbele ya kasisi au askofu, baraka inatolewa. Kiongozi mlei anamalizia kwa neema ya 2 Wakorintho 13:14.'
           },
           priestVariant: {
             speaker: 'PRIEST',
-            fr: 'Que la paix de Dieu, qui surpasse toute intelligence, garde vos cœurs et vos pensées dans la connaissance et l’amour de Dieu et de son Fils Jésus-Christ notre Seigneur ; et que la bénédiction du Dieu tout-puissant, le Père, le Fils et le Saint-Esprit, descende sur vous et y demeure à jamais.',
-            en: 'The peace of God, which passes all understanding, keep your hearts and minds in the knowledge and love of God, and of his Son Jesus Christ our Lord; and the blessing of God Almighty, the Father, the Son, and the Holy Spirit, be amongst you and remain with you always.',
-            sw: 'Amani ya Mungu, ipitayo akili zote, ilinde mioyo yenu na nia zenu katika kumjua na kumpenda Mungu na Mwanawe Yesu Kristo Bwana wetu; na baraka ya Mungu Mwenyezi, Baba, Mwana, na Roho Mtakatifu, iwe nanyi na ikae nanyi daima.'
+            fr: 'Que le Dieu de l’espérance nous comble de joie et de paix, afin que nous débordions d’espérance par la puissance de l’Esprit-Saint. Amen. Romains (15:13)',
+            en: 'May the God and father of our Lord Jesus Christ fill you with all joy and peace in believing, that by the power of the Holy Spirit, you may abound in hope: And the blessing of God almighty, the Father, the Son and the Holy Spirit, be among you and remain with you always. Amen',
+            sw: 'Mungu wa tumaini awajaze furaha na amani, ili mzidi kuwa na tumaini kwa nguvu ya Roho Mtakatifu. Amina.'
           },
           layLeaderVariant: {
             speaker: 'LAY_LEADER',
-            fr: 'Que la grâce de notre Seigneur Jésus-Christ, l’amour de Dieu le Père, et la communion du Saint-Esprit soient avec nous tous, maintenant et pour toujours.',
-            en: 'The grace of our Lord Jesus Christ, and the love of God, and the fellowship of the Holy Spirit, be with us all evermore.',
-            sw: 'Neema ya Bwana wetu Yesu Kristo, na upendo wa Mungu Baba, na ushirika wa Roho Mtakatifu, ukae nasi sote sasa na hata milele.'
+            fr: 'La grâce de Jésus Christ notre Seigneur, l’amour de Dieu le Père, et la communion de l’Esprit-Saint, soient toujours avec nous. Amen. (2 Corinthiens 13:14)',
+            en: 'The grace of our Lord Jesus Christ, the love of God, and the fellowship of the Holy Spirit, be with us now and for evermore. Amen',
+            sw: 'Neema ya Bwana wetu Yesu Kristo, na upendo wa Mungu Baba, na ushirika wa Roho Mtakatifu, ukae nasi sasa na hata milele. Amina.'
           },
           response: {
             speaker: 'PEOPLE',
             isResponse: true,
-            fr: 'Amen. / Allez dans la paix du Christ ! / Nous rendons grâces à Dieu !',
-            en: 'Amen. / Go in peace to love and serve the Lord! / Thanks be to God!',
-            sw: 'Amina. / Enendeni kwa amani ya Kristo! / Tumshukuru Mungu!'
+            fr: 'Allez en paix, aimez et servez le Seigneur. Nous rendons grâce à Dieu.',
+            en: 'Go in peace to love and serve the Lord. In the name of Christ. Amen.',
+            sw: 'Enendeni kwa amani, mkimpenda na kumtumikia Bwana. Amina.'
           }
         }
       ]
