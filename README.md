@@ -176,6 +176,21 @@ Le splash natif Android (`Theme.SplashScreen`) reste une **image statique** du l
 
 Le GIF est joué automatiquement. S’il est absent, ou si le système demande une réduction des animations, le logo officiel « respire » à la place. Le calque se retire dès le premier rendu (800 ms minimum, 3,5 s maximum). En développement, `?nosplash=1` le désactive.
 
+### Automatisation Git et APK
+
+- **Auto-push** : le hook `.githooks/post-commit` pousse chaque commit vers `origin`. Il est activé par `git config core.hooksPath .githooks` (déjà fait sur ce poste). Journal : `.git/auto-push.log`.
+- **Rebuild automatique** : `scripts/watch-build.ps1` surveille `js/`, `css/`, `assets/`, `android/app/src/main/res/` et les fichiers de configuration Android. Après 30 s sans modification, il lance `npm run android:build`, copie l’APK dans `%USERPROFILE%\Downloads\Liturgie-Goma-0.0.1-debug.apk` et journalise dans `%LOCALAPPDATA%\LiturgieGoma\watch-build.log`.
+- Le watcher démarre à l’ouverture de session via `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (valeur `LiturgieGomaBuildWatcher`).
+- Lancement manuel : `npm run watch:build`.
+- Arrêt :
+  ```powershell
+  Get-CimInstance Win32_Process |
+    Where-Object { $_.CommandLine -like '*watch-build.ps1*' } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+  ```
+
+Le build dure environ 6 minutes ; il est lancé en série (jamais deux à la fois). Une modification faite pendant un build déclenche un nouveau build ensuite.
+
 ### Mises à jour
 
 Toute modification des fichiers web doit être suivie de :

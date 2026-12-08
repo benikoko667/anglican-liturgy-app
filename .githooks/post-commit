@@ -1,0 +1,21 @@
+#!/bin/sh
+# Pousse automatiquement le commit courant vers origin.
+# En cas d'echec (hors-ligne, remote absent), le commit reste local :
+# l'erreur est journalisee dans .git/auto-push.log sans bloquer Git.
+
+gitdir=$(git rev-parse --git-dir 2>/dev/null) || exit 0
+cd "$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+
+# Ne pas pousser pendant un rebase ou un merge.
+[ -d "$gitdir/rebase-merge" ] && exit 0
+[ -d "$gitdir/rebase-apply" ] && exit 0
+
+# Rien a pousser sans remote.
+git remote get-url origin >/dev/null 2>&1 || exit 0
+
+branch=$(git symbolic-ref --short HEAD 2>/dev/null) || exit 0
+
+GIT_SSH_COMMAND="ssh -o ConnectTimeout=15 -o BatchMode=yes" \
+  git push origin "$branch" >> "$gitdir/auto-push.log" 2>&1
+
+exit 0

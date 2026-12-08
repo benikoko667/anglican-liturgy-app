@@ -86,7 +86,8 @@ css/
 assets/icons/                 Logo officiel et icônes PWA
 assets/splash.gif             (optionnel) animation de démarrage
 android/                      Projet Android natif Capacitor
-scripts/                      Préparation web, icônes, audit
+scripts/                      Préparation web, icônes, audit, watcher de build
+.githooks/post-commit         Push automatique après chaque commit
 tests/smoke-test.mjs          Tests de non-régression
 docs/                         Guides Android, design, traduction
 Sources/                      PDF de travail (non déployés)
@@ -197,6 +198,13 @@ android/app/build/outputs/apk/debug/app-debug.apk
 & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" connect <ip:port>
 & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r "$env:USERPROFILE\Downloads\Liturgie-Goma-0.0.1-debug.apk"
 ```
+
+### Automatisation locale
+
+- **Push automatique** : `core.hooksPath = .githooks` ; `.githooks/post-commit` pousse la branche courante après chaque commit (journal `.git/auto-push.log`).
+- **Rebuild automatique** : `scripts/watch-build.ps1` reconstruit l’APK 30 s après la dernière modification des sources suivies, puis copie l’APK dans `Downloads` (journal `%LOCALAPPDATA%\LiturgieGoma\watch-build.log`).
+- Démarrage à l’ouverture de session : valeur `LiturgieGomaBuildWatcher` dans `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
+- Commande manuelle : `npm run watch:build`.
 
 ## 11. Checklist avant livraison
 
