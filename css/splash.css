@@ -1,0 +1,94 @@
+/**
+ * Écran de démarrage animé — calque web.
+ * Cohérent avec le splash natif Android (#F8FAFC, logo officiel centré).
+ */
+
+.app-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding:
+    max(1.5rem, env(safe-area-inset-top))
+    max(1.5rem, env(safe-area-inset-right))
+    max(1.5rem, env(safe-area-inset-bottom))
+    max(1.5rem, env(safe-area-inset-left));
+  background: #F8FAFC;
+  overflow: hidden;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+
+.app-splash::before {
+  content: '';
+  position: absolute;
+  width: min(70vw, 340px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.16) 0%, rgba(248, 250, 252, 0) 68%);
+  animation: splash-halo 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.app-splash.is-gif::before {
+  display: none;
+}
+
+.app-splash.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.app-splash__media {
+  position: relative;
+  width: min(44vw, 200px);
+  max-height: 40vh;
+  object-fit: contain;
+  animation: splash-breathe 2s ease-in-out infinite;
+  will-change: transform, opacity;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Le GIF occupe tout l'écran : il gère sa propre composition et son fond. */
+.app-splash__media.is-gif {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+  animation: none;
+}
+
+@keyframes splash-breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.94);
+    opacity: 0.82;
+  }
+}
+
+@keyframes splash-halo {
+  0%, 100% {
+    transform: scale(0.92);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-splash,
+  .app-splash__media,
+  .app-splash::before {
+    animation: none;
+    transition: none;
+  }
+}

@@ -135,7 +135,7 @@ La version **0.0.1** cible un APK Android autonome : les fichiers web sont embar
 
 ### Prérequis
 
-- JDK 17
+- JDK 21
 - SDK Android en ligne de commande (35+) — **Android Studio est facultatif**, voir [`docs/ANDROID_SETUP.md`](docs/ANDROID_SETUP.md)
 - Node et npm (déjà disponibles dans l’environnement de développement)
 
@@ -167,6 +167,15 @@ Android Studio n’est pas nécessaire. Si vous l’avez installé, `npm run cap
 
 Le dossier `www/` est généré et ignoré par Git. Les PDF de `Sources/`, les tests et `node_modules/` ne sont pas embarqués dans l’APK.
 
+### Écran de démarrage animé
+
+Le splash natif Android (`Theme.SplashScreen`) reste une **image statique** du logo. Pour animer le démarrage, l’application superpose un calque web (`css/splash.css` + `js/splash.js`) :
+
+1. déposer le GIF dans `assets/splash.gif` ;
+2. `npm run cap:sync` puis reconstruire l’APK.
+
+Le GIF est joué automatiquement. S’il est absent, ou si le système demande une réduction des animations, le logo officiel « respire » à la place. Le calque se retire dès le premier rendu (800 ms minimum, 3,5 s maximum). En développement, `?nosplash=1` le désactive.
+
 ### Mises à jour
 
 Toute modification des fichiers web doit être suivie de :
@@ -177,6 +186,15 @@ Toute modification des fichiers web doit être suivie de :
 
 > Pour un hors-ligne complet lors de la première ouverture, les polices Google et Font Awesome devront être embarquées localement plutôt que chargées depuis leur CDN.
 
-## Usage
+## Utilisation
 
-Contenus liturgiques destinés à l’usage pastoral du Diocèse Anglican de Goma.
+1. Ouvrir l’application (web ou APK Android).
+2. Choisir la langue : **FR**, **EN** ou **SW**.
+3. Choisir le rôle : **Pasteur / Officiant** ou **Assemblée / Fidèle**.
+4. Depuis l’accueil, ouvrir un culte (ex. *Service de la Parole*, *Sainte Cène*), les offices quotidiens, le calendrier ou le rite du mariage.
+5. Dans un culte, naviguer par étapes avec **Précédent/Suivant** ou activer le mode continu.
+6. Dans le calendrier, la date du jour est utilisée par défaut ; une date peut être simulée pour consultation.
+7. Dans le rite du mariage, renseigner les noms/options puis appuyer sur **Compiler le rite**.
+8. Pour une ancienne version affichée en PWA, utiliser **Forcer la mise à jour** ou ouvrir `reset-cache.html`.
+
+Documentation technique complète : [`AppInfo.md`](AppInfo.md). Guide Android : [`docs/ANDROID_SETUP.md`](docs/ANDROID_SETUP.md).

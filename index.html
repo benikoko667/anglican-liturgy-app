@@ -34,9 +34,17 @@
   <link rel="stylesheet" href="css/design-system.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/splash.css">
 </head>
 
 <body data-role="congregation" class="font-normal">
+
+  <!-- Écran de démarrage animé : joue assets/splash.gif s'il existe, sinon logo pulsé. -->
+  <div id="app-splash" class="app-splash" role="status" aria-label="Chargement de l'application">
+    <img id="app-splash-media" class="app-splash__media" src="assets/icons/logo%20EAC%20Goma.png" alt=""
+      aria-hidden="true" decoding="async">
+    <span class="sr-only">Chargement…</span>
+  </div>
 
   <!-- ============================================== -->
   <!-- 1. HEADER PERMANENT (Wireframe Section 6)      -->

@@ -6,6 +6,7 @@
 import { appState } from './state.js';
 import { LiturgicalEngine } from './liturgical-engine.js';
 import { UIRenderer } from './ui-renderer.js';
+import { dismissSplash } from './splash.js';
 import { MARRIAGE_RITE_DATA } from './data/marriage-rite.js';
 import { MORNING_WORSHIP_SERVICE } from './data/morning-worship.js';
 import { HOLY_COMMUNION_SERVICE } from './data/holy-communion.js';
@@ -89,6 +90,9 @@ export class AnglicanApp {
     // 6. Appliquer l'état sauvegardé (thème, police, rôle, langue) puis premier rendu.
     //    onStateChange() synchronise les contrôles du header et le document avant de rendre la vue.
     this.onStateChange(appState.getState());
+
+    // 7. La première vue est rendue : on peut retirer l'écran de démarrage.
+    dismissSplash();
   }
 
   /** Initialise le routage : lien profond au chargement + retour navigateur. */

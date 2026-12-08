@@ -14,7 +14,7 @@
  *    quand un ancien app.js empêche le bouton intégré de s'afficher.
  */
 
-const APP_VERSION = 'v13';
+const APP_VERSION = 'v14';
 const CACHE_NAME = `anglican-liturgy-${APP_VERSION}`;
 
 const STATIC_ASSETS = [
@@ -24,9 +24,11 @@ const STATIC_ASSETS = [
   './css/design-system.css',
   './css/components.css',
   './css/responsive.css',
+  './css/splash.css',
   './js/state.js',
   './js/liturgical-engine.js',
   './js/ui-renderer.js',
+  './js/splash.js',
   './js/app.js',
   './js/data/calendar-data.js',
   './js/data/canonical-prayers.js',
