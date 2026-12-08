@@ -52,22 +52,28 @@ $watchedFiles = @(
     (Join-Path $root 'android\app\src\main\AndroidManifest.xml')
 )
 
-function Get-LatestStamp {
-    $latest = [datetime]::MinValue
+# Empreinte des sources : pour chaque fichier surveille, on retient son chemin,
+# sa taille et son horodatage UTC. Un simple changement de l'un de ces champs
+# modifie l'empreinte. On compare par egalite (et non par ordre), ce qui reste
+# fiable meme si un fichier porte une date dans le futur (horloge corrigee,
+# copie depuis une autre machine, etc.).
+function Get-SourceSignature {
+    $entries = New-Object System.Collections.Generic.List[string]
     foreach ($dir in $watchedDirs) {
         if (Test-Path -LiteralPath $dir) {
             Get-ChildItem -LiteralPath $dir -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object {
-                if ($_.LastWriteTime -gt $latest) { $latest = $_.LastWriteTime }
+                $entries.Add(('{0}|{1}|{2}' -f $_.FullName, $_.Length, $_.LastWriteTimeUtc.Ticks))
             }
         }
     }
     foreach ($file in $watchedFiles) {
         if (Test-Path -LiteralPath $file) {
-            $stamp = (Get-Item -LiteralPath $file).LastWriteTime
-            if ($stamp -gt $latest) { $latest = $stamp }
+            $item = Get-Item -LiteralPath $file
+            $entries.Add(('{0}|{1}|{2}' -f $item.FullName, $item.Length, $item.LastWriteTimeUtc.Ticks))
         }
     }
-    return $latest
+    $entries.Sort([System.StringComparer]::Ordinal)
+    return ($entries -join "`n")
 }
 
 function Invoke-Build {
@@ -106,32 +112,32 @@ function Invoke-Build {
 }
 
 Write-Log "Watcher demarre (racine : $root)"
-$lastSeen = Get-LatestStamp
+$lastSignature = Get-SourceSignature
 $dirty = $false
 $lastChangeAt = Get-Date
 
 while ($true) {
     Start-Sleep -Seconds 10
-    $stamp = Get-LatestStamp
+    $signature = Get-SourceSignature
 
-    if ($stamp -gt $lastSeen) {
-        $lastSeen = $stamp
+    if ($signature -ne $lastSignature) {
+        $lastSignature = $signature
         $dirty = $true
         $lastChangeAt = Get-Date
-        Write-Log "Changement detecte ($($stamp.ToString('HH:mm:ss')))"
+        Write-Log 'Changement detecte'
     }
 
     if ($dirty -and ((Get-Date) - $lastChangeAt).TotalSeconds -ge 30) {
         $dirty = $false
-        $stampBeforeBuild = Get-LatestStamp
+        $signatureBeforeBuild = Get-SourceSignature
         Invoke-Build
-        $stampAfterBuild = Get-LatestStamp
+        $signatureAfterBuild = Get-SourceSignature
 
         # Une modification survenue pendant le build doit relancer un build.
-        if ($stampAfterBuild -gt $stampBeforeBuild) {
+        if ($signatureAfterBuild -ne $signatureBeforeBuild) {
             $dirty = $true
             $lastChangeAt = Get-Date
         }
-        $lastSeen = $stampAfterBuild
+        $lastSignature = $signatureAfterBuild
     }
 }
