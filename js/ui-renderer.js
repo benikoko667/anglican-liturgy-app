@@ -7,7 +7,8 @@ import { MORNING_WORSHIP_SERVICE } from './data/morning-worship.js';
 import { HOLY_COMMUNION_SERVICE } from './data/holy-communion.js';
 import { DAILY_OFFICES } from './data/daily-offices.js';
 import { MARRIAGE_RITE_DATA } from './data/marriage-rite.js';
-import { getLectionaryReading, AFRICAN_COMMEMORATIONS } from './data/calendar-data.js';
+import { LiturgicalEngine } from './liturgical-engine.js';
+import { getLectionaryReading, AFRICAN_COMMEMORATIONS, SEASON_LABELS, LITURGICAL_COLORS } from './data/calendar-data.js';
 
 /** Choisit un texte noir ou blanc selon la luminance du fond (WCAG AA). */
 export function contrastText(hex) {
@@ -25,6 +26,32 @@ export function getText(value, lang) {
   if (!value) return '';
   if (typeof value === 'string') return value;
   return value[lang] || value.fr || value.en || '';
+}
+
+/** Locale Intl valide (le kiswahili de RDC n'est pas toujours reconnu). */
+function localeFor(lang) {
+  return lang === 'sw' ? 'sw-CD' : lang;
+}
+
+/** Clé locale YYYY-MM-DD, sans décalage UTC. */
+export function dateKey(date) {
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0')
+  ].join('-');
+}
+
+/** Formate une date liturgique lisible dans la langue courante. */
+export function formatFeastDate(date, lang, { withWeekday = false, withYear = true } = {}) {
+  const options = { day: 'numeric', month: 'long' };
+  if (withWeekday) options.weekday = 'short';
+  if (withYear) options.year = 'numeric';
+  try {
+    return new Intl.DateTimeFormat(localeFor(lang), options).format(date);
+  } catch (error) {
+    return dateKey(date);
+  }
 }
 
 export class UIRenderer {
@@ -105,10 +132,12 @@ export class UIRenderer {
               <span><i class="fa-solid fa-circle icon-separator" aria-hidden="true"></i></span>
               <span>${labels.cycleText}</span>
             </div>
+            ${isPriest ? `
             <div class="color-indicator-pill" style="background-color: ${color.hex}; color: ${contrastText(color.hex)};">
               <span><i class="fa-solid fa-circle" aria-hidden="true"></i></span>
               <span>${color.name[lang]}</span>
             </div>
+            ` : ''}
           </div>
 
           <h2 class="banner-season-title">${dayInfo.seasonName[lang]}</h2>
@@ -673,30 +702,78 @@ export class UIRenderer {
   static renderCalendar(container, state, dayInfo) {
     const lang = state.language;
     const reading = getLectionaryReading(dayInfo);
+    const anchors = LiturgicalEngine.getLiturgicalYearAnchors(dayInfo.date);
+    const selectedKey = state.simulatedDate || dayInfo.formattedDateStr;
 
     const labels = {
       fr: {
         title: 'Calendrier Liturgique & Sanctoral Africain',
-        subtitle: 'Cycles triennaux, saisons canoniques et fêtes mémoriales de l\'Afrique',
+        subtitle: 'Cycles triennaux, saisons canoniques et fêtes mémoriales de l’Afrique',
+        yearLabel: 'Année liturgique',
+        todayLabel: 'Aujourd’hui',
+        currentSeason: 'Saison',
+        feastsTitle: 'Saisons et grandes dates',
+        feastsHint: 'Touchez une date pour prévisualiser la liturgie de ce jour. Toutes les saisons sont calculées pour l’année liturgique en cours.',
+        preview: 'Aperçu',
+        simulated: 'Aperçu du',
+        reset: 'Revenir à aujourd’hui',
         readingsTitle: `Lectures du Dimanche Actuel — Année ${dayInfo.yearCycle}`,
+        ot: 'Ancien Testament',
+        psalm: 'Psaume Répons',
+        epistle: 'Épître',
+        gospel: 'Saint Évangile',
         africanTitle: 'Grandes Commémorations Africaines & Congolaises',
-        simulateNotice: 'Tester une autre saison liturgique :'
+        nextOccurrence: 'Prochaine occurrence',
+        todayBadge: 'Aujourd’hui'
       },
       en: {
         title: 'Liturgical Calendar & African Sanctoral',
         subtitle: 'Triennial cycles, canonical seasons and African memorial feasts',
+        yearLabel: 'Liturgical year',
+        todayLabel: 'Today',
+        currentSeason: 'Season',
+        feastsTitle: 'Seasons and major dates',
+        feastsHint: 'Tap a date to preview that day’s liturgy. Every season is computed for the current liturgical year.',
+        preview: 'Preview',
+        simulated: 'Preview of',
+        reset: 'Back to today',
         readingsTitle: `Readings of the Sunday — Year ${dayInfo.yearCycle}`,
+        ot: 'Old Testament',
+        psalm: 'Responsorial Psalm',
+        epistle: 'Epistle',
+        gospel: 'Holy Gospel',
         africanTitle: 'Major African & Congolese Commemorations',
-        simulateNotice: 'Simulate another liturgical season:'
+        nextOccurrence: 'Next occurrence',
+        todayBadge: 'Today'
       },
       sw: {
         title: 'Kalendari ya Liturjia na Watakatifu wa Afrika',
         subtitle: 'Mizunguko ya miaka mitatu na sikukuu za mashahidi wa Afrika',
+        yearLabel: 'Mwaka wa liturjia',
+        todayLabel: 'Leo',
+        currentSeason: 'Majira',
+        feastsTitle: 'Majira na tarehe kuu',
+        feastsHint: 'Gusa tarehe ili kuona liturjia ya siku hiyo. Majira yote yanahesabiwa kwa mwaka huu wa liturjia.',
+        preview: 'Onyesha',
+        simulated: 'Muonekano wa',
+        reset: 'Rudi leo',
         readingsTitle: `Masomo ya Jumapili Hii — Mwaka ${dayInfo.yearCycle}`,
+        ot: 'Agano la Kale',
+        psalm: 'Zaburi',
+        epistle: 'Waraka',
+        gospel: 'Injili Takatifu',
         africanTitle: 'Kumbukumbu za Watakatifu wa Afrika na Kongo',
-        simulateNotice: 'Chagua majira ya liturjia :'
+        nextOccurrence: 'Tukio lijalo',
+        todayBadge: 'Leo'
       }
-    }[lang];
+    }[lang] || {};
+
+    const seasonLabel = (code) => (SEASON_LABELS[code] ? SEASON_LABELS[code][lang] : '');
+    const colorHex = (code) => (LITURGICAL_COLORS[code] ? LITURGICAL_COLORS[code].hex : LITURGICAL_COLORS.GREEN.hex);
+
+    const commemorations = AFRICAN_COMMEMORATIONS
+      .map(c => ({ ...c, nextDate: LiturgicalEngine.getNextFeastDate(c.month, c.day, dayInfo.date) }))
+      .sort((a, b) => a.nextDate - b.nextDate);
 
     container.innerHTML = `
       <div class="viewer-container">
@@ -712,43 +789,82 @@ export class UIRenderer {
           <p style="font-size: 13px; color: var(--text-muted);">${labels.subtitle}</p>
         </div>
 
-        <!-- Simulateur de Saison Liturgique -->
-        <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; margin-bottom: 20px;">
-          <div style="font-size: 13px; font-weight: 700; margin-bottom: 10px;">${labels.simulateNotice}</div>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button class="quick-action-pill" data-action="simulate-date" data-date="2026-09-20"><i class="fa-solid fa-circle" style="color:#16A34A" aria-hidden="true"></i> Temps Ordinaire (Hatua)</button>
-            <button class="quick-action-pill" data-action="simulate-date" data-date="2026-03-15"><i class="fa-solid fa-circle" style="color:#7E22CE" aria-hidden="true"></i> Carême (Kufunga)</button>
-            <button class="quick-action-pill" data-action="simulate-date" data-date="2026-04-05"><i class="fa-solid fa-circle" style="color:#D4AF37" aria-hidden="true"></i> Pâques (Pasaka)</button>
-            <button class="quick-action-pill" data-action="simulate-date" data-date="2026-05-24"><i class="fa-solid fa-circle" style="color:#C62828" aria-hidden="true"></i> Pentecôte (Pentekote)</button>
-            <button class="quick-action-pill" data-action="simulate-date" data-date="2026-02-16"><i class="fa-solid fa-circle" style="color:#C62828" aria-hidden="true"></i> St Janani Luwum</button>
+        <!-- Année liturgique en cours -->
+        <section class="calendar-card">
+          <div class="calendar-year-head">
+            <div>
+              <div class="calendar-eyebrow">${labels.yearLabel}</div>
+              <div class="calendar-year-range">${anchors.startYear} – ${anchors.endYear}</div>
+              <div class="calendar-range-dates">
+                ${formatFeastDate(anchors.startDate, lang)} — ${formatFeastDate(anchors.endDate, lang)}
+              </div>
+            </div>
+            <div class="calendar-today-block">
+              <span class="calendar-eyebrow">${labels.todayLabel}</span>
+              <strong>${formatFeastDate(dayInfo.date, lang, { withWeekday: true })}</strong>
+              <span class="season-chip" style="--chip-color: ${dayInfo.canonicalColor.hex};">
+                ${labels.currentSeason} : ${dayInfo.seasonName[lang]}
+              </span>
+            </div>
           </div>
-        </div>
+
+          ${state.simulatedDate ? `
+            <div class="calendar-preview-notice">
+              <span><i class="fa-solid fa-eye" aria-hidden="true"></i> ${labels.simulated} ${formatFeastDate(dayInfo.date, lang, { withWeekday: true })}</span>
+              <button type="button" class="quick-action-pill" data-action="simulate-date" data-date="">${labels.reset}</button>
+            </div>
+          ` : ''}
+        </section>
+
+        <!-- Saisons & grandes dates : chaque ligne prévisualise sa date -->
+        <section class="calendar-card">
+          <h3 class="calendar-card-title">${labels.feastsTitle}</h3>
+          <p class="calendar-card-hint">${labels.feastsHint}</p>
+          <div class="calendar-anchor-list">
+            ${anchors.items.map(item => {
+              const key = dateKey(item.date);
+              const active = key === selectedKey;
+              return `
+                <button type="button" class="calendar-anchor-row${active ? ' is-active' : ''}"
+                  data-action="simulate-date" data-date="${key}"
+                  aria-label="${labels.preview} : ${item.name[lang]} — ${formatFeastDate(item.date, lang)}">
+                  <span class="calendar-anchor-date">${formatFeastDate(item.date, lang, { withWeekday: true })}</span>
+                  <span class="calendar-anchor-main">
+                    <span class="calendar-anchor-name">${item.name[lang]}</span>
+                    <span class="calendar-anchor-season" style="--chip-color: ${colorHex(item.color)};">${seasonLabel(item.seasonCode)}</span>
+                  </span>
+                  <span class="calendar-anchor-action"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </section>
 
         <!-- Lectures du Lectionnaire -->
         <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 20px; margin-bottom: 24px;">
           <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 14px; color: var(--text-main);">${labels.readingsTitle}</h3>
-          
+
           <div style="display: grid; gap: 14px;">
             <div style="padding: 12px; background-color: var(--bg-secondary); border-radius: var(--radius-sm);">
-              <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-light);">Ancien Testament</span>
+              <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-light);">${labels.ot}</span>
               <div style="font-weight: 700; margin: 2px 0;">${reading.ot.ref}</div>
               <div class="sacred-content" style="font-size: 14px;">${getText(reading.ot, lang)}</div>
             </div>
 
             <div style="padding: 12px; background-color: var(--bg-secondary); border-radius: var(--radius-sm);">
-              <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-light);">Psaume Répons</span>
+              <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-light);">${labels.psalm}</span>
               <div style="font-weight: 700; margin: 2px 0;">${reading.psalm.ref}</div>
               <div class="sacred-content" style="font-size: 14px;">${getText(reading.psalm, lang)}</div>
             </div>
 
             <div style="padding: 12px; background-color: var(--bg-secondary); border-radius: var(--radius-sm);">
-              <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-light);">Épître</span>
+              <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-light);">${labels.epistle}</span>
               <div style="font-weight: 700; margin: 2px 0;">${reading.epistle.ref}</div>
               <div class="sacred-content" style="font-size: 14px;">${getText(reading.epistle, lang)}</div>
             </div>
 
             <div style="padding: 12px; background-color: var(--response-bg); border-left: 4px solid var(--response-color); border-radius: var(--radius-sm);">
-              <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--response-color);">Saint Évangile</span>
+              <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--response-color);">${labels.gospel}</span>
               <div style="font-weight: 700; margin: 2px 0;">${reading.gospel.ref}</div>
               <div class="sacred-content" style="font-size: 14px; font-weight: 600;">${getText(reading.gospel, lang)}</div>
             </div>
@@ -758,19 +874,25 @@ export class UIRenderer {
         <!-- Fêtes Sanctorales Africaines -->
         <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 20px;">
           <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 14px; color: var(--text-main);">${labels.africanTitle}</h3>
-          
+
           <div style="display: grid; gap: 12px;">
-            ${AFRICAN_COMMEMORATIONS.map(c => `
-              <div style="padding: 14px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
-                <div class="calendar-commemoration-row" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
-                  <span style="font-weight: 800; font-size: 15px; color: #B91C1C;">${c.day} / ${c.month} — ${c.title[lang]}</span>
-                  <span class="color-indicator-pill" style="background-color: ${c.color === 'RED' ? '#C62828' : '#D4AF37'}; color: ${contrastText(c.color === 'RED' ? '#C62828' : '#D4AF37')}; font-size: 10px;">${c.color}</span>
+            ${commemorations.map(c => {
+              const isToday = dateKey(c.nextDate) === dayInfo.formattedDateStr;
+              const pillColor = c.color === 'RED' ? '#C62828' : '#D4AF37';
+              return `
+                <div class="calendar-commemoration${isToday ? ' is-today' : ''}">
+                  <div class="calendar-commemoration-row">
+                    <span class="calendar-commemoration-date">${formatFeastDate(c.nextDate, lang)}</span>
+                    ${isToday ? `<span class="calendar-today-badge">${labels.todayBadge}</span>` : ''}
+                    <span class="color-indicator-pill" style="background-color: ${pillColor}; color: ${contrastText(pillColor)}; font-size: 10px;">${c.color}</span>
+                  </div>
+                  <div class="calendar-commemoration-title">${c.title[lang]}</div>
+                  <div class="sacred-content" style="font-size: 13px; font-style: italic; color: var(--text-muted);">
+                    « ${c.collecte[lang]} »
+                  </div>
                 </div>
-                <div class="sacred-content" style="font-size: 13px; font-style: italic; color: var(--text-muted);">
-                  « ${c.collecte[lang]} »
-                </div>
-              </div>
-            `).join('')}
+              `;
+            }).join('')}
           </div>
         </div>
       </div>

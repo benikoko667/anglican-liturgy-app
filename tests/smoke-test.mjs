@@ -420,6 +420,79 @@ test('l’accueil et le calendrier affichent les lectures du cycle courant sans 
   }
 });
 
+// ---------- Calendrier : toutes les saisons et leurs dates ----------
+test('les repères de l’année liturgique couvrent toutes les saisons, dans l’ordre', () => {
+  const anchors = LiturgicalEngine.getLiturgicalYearAnchors(new Date(2026, 11, 9));
+  assert.equal(anchors.startYear, 2026);
+  assert.equal(anchors.endYear, 2027);
+
+  const seasons = new Set(anchors.items.map(item => item.seasonCode));
+  for (const season of ['KUJA', 'KUZALIWA', 'ONYESHO', 'HATUA', 'KUFUNGA', 'PASAKA', 'PENTEKOTE', 'TRINITE']) {
+    assert.ok(seasons.has(season), `Saison absente du calendrier : ${season}`);
+  }
+
+  // Dates calculées, jamais codées en dur : Pâques 2027 = 28 mars.
+  const easter = anchors.items.find(item => item.key === 'easter');
+  assert.equal(easter.date.toDateString(), new Date(2027, 2, 28).toDateString());
+
+  for (let i = 1; i < anchors.items.length; i += 1) {
+    assert.ok(anchors.items[i].date > anchors.items[i - 1].date, `Repère hors ordre : ${anchors.items[i].key}`);
+  }
+
+  for (const item of anchors.items) {
+    for (const lang of LANGUAGES) {
+      assert.ok(item.name[lang] && item.name[lang].length > 0, `${item.key}.name.${lang} manquant`);
+    }
+  }
+});
+
+test('le calendrier affiche les dates des fêtes et permet de simuler chaque saison', () => {
+  const dayInfo = makeDayInfo(new Date(2026, 11, 9));
+  const state = { language: 'fr', role: 'congregation' };
+  const anchors = LiturgicalEngine.getLiturgicalYearAnchors(dayInfo.date);
+  const calendar = { innerHTML: '' };
+  UIRenderer.renderCalendar(calendar, state, dayInfo);
+
+  for (const item of anchors.items) {
+    const key = [
+      item.date.getFullYear(),
+      String(item.date.getMonth() + 1).padStart(2, '0'),
+      String(item.date.getDate()).padStart(2, '0')
+    ].join('-');
+    assert.ok(calendar.innerHTML.includes(`data-date="${key}"`), `Date absente : ${item.key}`);
+    assert.ok(calendar.innerHTML.includes(item.name.fr), `Nom absent : ${item.key}`);
+  }
+
+  // La date est écrite en toutes lettres, pas seulement « jour / mois ».
+  assert.match(calendar.innerHTML, /29 novembre 2026/);
+  assert.doesNotMatch(calendar.innerHTML, /undefined/);
+
+  // En mode aperçu, un bouton ramène à la date du jour.
+  const preview = { innerHTML: '' };
+  UIRenderer.renderCalendar(preview, { ...state, simulatedDate: '2026-12-25' }, dayInfo);
+  assert.match(preview.innerHTML, /data-date=""/);
+});
+
+// ---------- Configuration initiale du rôle ----------
+test('la configuration initiale demande le rôle, puis la barre de rôle est masquée', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../css/components.css', import.meta.url), 'utf8');
+  const app = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
+  const state = await readFile(new URL('../js/state.js', import.meta.url), 'utf8');
+
+  // Le choix reste accessible après coup depuis l'en-tête.
+  assert.match(html, /data-action="open-setup"/);
+  // La fenêtre est créée par l'application et propose les deux rôles.
+  assert.match(app, /initSetupOverlay\(\)/);
+  assert.match(app, /data-onboard-role/);
+  assert.match(app, /completeSetup\(/);
+  // La préférence est persistée.
+  assert.match(state, /onboarded/);
+  assert.match(state, /onboarded: this\.state\.onboarded/);
+  // Une fois configurée, la barre de rôle permanente disparaît.
+  assert.match(css, /body\.onboarded\s+\.role-bar-container\s*\{[^}]*display:\s*none/s);
+});
+
 // ---------- Icônes Font Awesome ----------
 test('toutes les icônes de l’interface utilisent Font Awesome', async () => {
   const uiFiles = ['index.html', 'js/ui-renderer.js', 'js/app.js'];

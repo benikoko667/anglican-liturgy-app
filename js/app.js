@@ -91,7 +91,10 @@ export class AnglicanApp {
     //    onStateChange() synchronise les contrôles du header et le document avant de rendre la vue.
     this.onStateChange(appState.getState());
 
-    // 7. La première vue est rendue : on peut retirer l'écran de démarrage.
+    // 7. Configuration initiale : demander le rôle (prêtre / fidèle) au premier lancement.
+    this.initSetupOverlay();
+
+    // 8. La première vue est rendue : on peut retirer l'écran de démarrage.
     dismissSplash();
   }
 
@@ -359,9 +362,19 @@ export class AnglicanApp {
     document.documentElement.setAttribute('lang', state.language);
     document.body.setAttribute('data-role', state.role);
     document.body.className = `font-${state.fontSize}`;
+    // Après la configuration initiale, la barre de rôle permanente est masquée :
+    // le choix reste accessible via le bouton « réglages » de l'en-tête.
+    if (document.body.classList) {
+      document.body.classList.toggle('onboarded', !!state.onboarded);
+    }
 
     // Mettre à jour la barre d'en-tête (langues, boutons de rôles)
     this.updateHeaderControls(state);
+
+    // Si la fenêtre de configuration est ouverte, la relire dans la nouvelle langue.
+    if (previous && previous.language !== state.language && document.getElementById('setup-overlay')) {
+      this.renderSetupOverlay();
+    }
 
     // Mettre à jour la barre de navigation inférieure
     this.updateBottomNav(state);
@@ -459,6 +472,146 @@ export class AnglicanApp {
     }
   }
 
+  /** Libellés localisés de la fenêtre de configuration initiale. */
+  getSetupLabels(lang) {
+    return {
+      fr: {
+        eyebrow: 'Diocèse Anglican de Goma',
+        title: 'Bienvenue dans Liturgie Goma',
+        intro: 'Choisissez comment vous suivez le culte. Ce réglage peut être modifié à tout moment depuis l’en-tête.',
+        priestTitle: 'Prêtre / Officiant',
+        priestDesc: 'Affiche les couleurs liturgiques, les ornements et les rubriques d’autel.',
+        faithfulTitle: 'Fidèle / Assemblée',
+        faithfulDesc: 'Affiche uniquement ce qui aide à participer au culte : pas de couleur liturgique ni de rubrique technique.',
+        langLabel: 'Langue',
+        close: 'Fermer',
+        footnote: 'Vous pourrez changer ce choix avec le bouton « réglages » de l’en-tête.'
+      },
+      en: {
+        eyebrow: 'Anglican Diocese of Goma',
+        title: 'Welcome to Liturgie Goma',
+        intro: 'Choose how you follow the service. You can change this setting at any time from the header.',
+        priestTitle: 'Priest / Officiant',
+        priestDesc: 'Shows liturgical colours, vestments and altar rubrics.',
+        faithfulTitle: 'Faithful / Congregation',
+        faithfulDesc: 'Shows only what helps you take part: no liturgical colour and no technical rubric.',
+        langLabel: 'Language',
+        close: 'Close',
+        footnote: 'You can change this choice with the settings button in the header.'
+      },
+      sw: {
+        eyebrow: 'Dayosisi ya Anglikana ya Goma',
+        title: 'Karibu Liturgie Goma',
+        intro: 'Chagua jinsi unavyofuata ibada. Unaweza kubadilisha mipangilio hii wakati wowote kwenye kichwa.',
+        priestTitle: 'Kasisi / Mhudumu',
+        priestDesc: 'Huonyesha rangi za liturjia, mavazi na maagizo ya madhabahu.',
+        faithfulTitle: 'Waumini / Kusanyiko',
+        faithfulDesc: 'Huonyesha kile kinachosaidia kushiriki ibada: hakuna rangi ya liturjia wala maagizo ya kiufundi.',
+        langLabel: 'Lugha',
+        close: 'Funga',
+        footnote: 'Unaweza kubadilisha chaguo hili kwa kitufe cha mipangilio kwenye kichwa.'
+      }
+    }[lang] || {
+      eyebrow: '', title: '', intro: '', priestTitle: '', priestDesc: '',
+      faithfulTitle: '', faithfulDesc: '', langLabel: '', close: '', footnote: ''
+    };
+  }
+
+  /** Au premier lancement, demander le rôle avant d'utiliser l'application. */
+  initSetupOverlay() {
+    if (!appState.getState().onboarded) {
+      this.showSetupOverlay({ firstRun: true });
+    }
+  }
+
+  /** Ouvre la fenêtre de configuration (premier lancement ou réglages). */
+  showSetupOverlay({ firstRun = false } = {}) {
+    if (typeof document === 'undefined' || !document.body) return;
+    this.setupFirstRun = firstRun;
+
+    let overlay = document.getElementById('setup-overlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'setup-overlay';
+      document.body.appendChild(overlay);
+    }
+
+    this.renderSetupOverlay();
+
+    const firstChoice = overlay.querySelector('[data-onboard-role]');
+    if (firstChoice && typeof firstChoice.focus === 'function') {
+      firstChoice.focus({ preventScroll: true });
+    }
+  }
+
+  /** (Re)construit le contenu localisé de la fenêtre de configuration. */
+  renderSetupOverlay() {
+    if (typeof document === 'undefined') return;
+    const overlay = document.getElementById('setup-overlay');
+    if (!overlay) return;
+
+    const state = appState.getState();
+    const labels = this.getSetupLabels(state.language);
+    const canClose = !this.setupFirstRun;
+    const languageButtons = ['fr', 'en', 'sw'].map(code => `
+      <button type="button" class="lang-btn${state.language === code ? ' active' : ''}" data-lang="${code}" role="radio" aria-checked="${state.language === code}">${code.toUpperCase()}</button>
+    `).join('');
+
+    overlay.className = 'setup-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'setup-title');
+    overlay.innerHTML = `
+      <div class="setup-panel">
+        ${canClose ? `
+          <button type="button" class="icon-btn setup-close" data-action="close-setup" aria-label="${labels.close}">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        ` : ''}
+        <img class="setup-logo" src="assets/icons/logo%20EAC%20Goma.png" alt="">
+        <div class="setup-eyebrow">${labels.eyebrow}</div>
+        <h2 class="setup-title" id="setup-title">${labels.title}</h2>
+        <p class="setup-intro">${labels.intro}</p>
+
+        <div class="setup-roles" role="radiogroup" aria-label="${labels.title}">
+          <button type="button" class="setup-role-card${state.role === 'priest' ? ' is-selected' : ''}"
+            data-onboard-role="priest" role="radio" aria-checked="${state.role === 'priest'}">
+            <span class="setup-role-icon"><i class="fa-solid fa-cross" aria-hidden="true"></i></span>
+            <span class="setup-role-text">
+              <span class="setup-role-title">${labels.priestTitle}</span>
+              <span class="setup-role-desc">${labels.priestDesc}</span>
+            </span>
+          </button>
+
+          <button type="button" class="setup-role-card${state.role === 'congregation' ? ' is-selected' : ''}"
+            data-onboard-role="congregation" role="radio" aria-checked="${state.role === 'congregation'}">
+            <span class="setup-role-icon"><i class="fa-solid fa-people-group" aria-hidden="true"></i></span>
+            <span class="setup-role-text">
+              <span class="setup-role-title">${labels.faithfulTitle}</span>
+              <span class="setup-role-desc">${labels.faithfulDesc}</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="setup-lang" role="radiogroup" aria-label="${labels.langLabel}">${languageButtons}</div>
+        <p class="setup-footnote">${labels.footnote}</p>
+      </div>
+    `;
+  }
+
+  /** Ferme la fenêtre de configuration. */
+  hideSetupOverlay() {
+    if (typeof document === 'undefined') return;
+    const overlay = document.getElementById('setup-overlay');
+    if (overlay) overlay.remove();
+  }
+
+  /** Enregistre le rôle choisi et termine la configuration initiale. */
+  completeSetup(role) {
+    appState.set({ role, onboarded: true });
+    this.hideSetupOverlay();
+  }
+
   updateHeaderControls(state) {
     // Boutons de langue
     document.querySelectorAll('.lang-btn').forEach(btn => {
@@ -539,7 +692,7 @@ export class AnglicanApp {
   attachEventListeners() {
     // 1. Délégation globale des clics
     document.addEventListener('click', (e) => {
-      const target = e.target.closest('[data-action], [data-view], [data-lang], [data-role]');
+      const target = e.target.closest('[data-action], [data-view], [data-lang], [data-role], [data-onboard-role]');
       // `body[data-role]` est un hook CSS (thème rôle), pas un contrôle cliquable.
       // Sans cette garde, tout clic non géré empêche le comportement par défaut
       // (ex. soumission du formulaire de mariage).
@@ -556,6 +709,13 @@ export class AnglicanApp {
       if (target.dataset.role) {
         e.preventDefault();
         appState.setRole(target.dataset.role);
+        return;
+      }
+
+      // Choix du rôle depuis la fenêtre de configuration initiale
+      if (target.dataset.onboardRole) {
+        e.preventDefault();
+        this.completeSetup(target.dataset.onboardRole);
         return;
       }
 
@@ -636,8 +796,18 @@ export class AnglicanApp {
         }
 
         case 'simulate-date': {
-          const dateStr = target.dataset.date;
+          const dateStr = target.dataset.date || null;
           appState.set({ simulatedDate: dateStr });
+          break;
+        }
+
+        case 'open-setup': {
+          this.showSetupOverlay({ firstRun: false });
+          break;
+        }
+
+        case 'close-setup': {
+          this.hideSetupOverlay();
           break;
         }
 

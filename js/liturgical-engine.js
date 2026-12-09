@@ -55,6 +55,84 @@ export class LiturgicalEngine {
     return 'C'; // e.g. 2028
   }
 
+  /** Ajoute un nombre de jours à une date (minuit local, sans dérive UTC). */
+  static addDays(date, days) {
+    const result = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    result.setDate(result.getDate() + days);
+    return result;
+  }
+
+  /**
+   * Repères de l'année liturgique contenant `date` : de l'Avent qui l'ouvre
+   * jusqu'à l'Avent suivant. Toutes les dates sont calculées (jamais codées
+   * en dur), ce qui permet de prévisualiser chaque saison quelle que soit
+   * l'année civile en cours.
+   */
+  static getLiturgicalYearAnchors(date = new Date()) {
+    const civilYear = date.getFullYear();
+    const adventThisYear = this.getFirstSundayOfAdvent(civilYear);
+    const startYear = date >= adventThisYear ? civilYear : civilYear - 1;
+    const endYear = startYear + 1;
+
+    const advent = this.getFirstSundayOfAdvent(startYear);
+    const christmas = new Date(startYear, 11, 25);
+    const epiphany = new Date(endYear, 0, 6);
+
+    // Baptême du Seigneur : premier dimanche après l'Épiphanie.
+    const baptism = new Date(endYear, 0, 6);
+    const daysUntilSunday = (7 - baptism.getDay()) % 7 || 7;
+    baptism.setDate(baptism.getDate() + daysUntilSunday);
+    // Le Temps Ordinaire reprend le lendemain du Baptême.
+    const ordinaryAfterEpiphany = this.addDays(baptism, 1);
+
+    const easter = this.getEasterDate(endYear);
+    const ashWednesday = this.addDays(easter, -46);
+    const palmSunday = this.addDays(easter, -7);
+    const maundyThursday = this.addDays(easter, -3);
+    const goodFriday = this.addDays(easter, -2);
+    const ascension = this.addDays(easter, 39);
+    const pentecost = this.addDays(easter, 49);
+    const trinity = this.addDays(easter, 56);
+    // « Hatua 1 » : dimanche qui suit la Sainte Trinité.
+    const ordinaryAfterTrinity = this.addDays(trinity, 7);
+
+    const items = [
+      { key: 'advent', seasonCode: 'KUJA', color: 'PURPLE', date: advent, name: { fr: '1er dimanche de l’Avent', en: 'First Sunday of Advent', sw: 'Jumapili ya Kwanza ya Majilio' } },
+      { key: 'christmas', seasonCode: 'KUZALIWA', color: 'WHITE_GOLD', date: christmas, name: { fr: 'Nativité du Seigneur (Noël)', en: 'Nativity of the Lord (Christmas)', sw: 'Kuzaliwa kwa Bwana (Krismasi)' } },
+      { key: 'epiphany', seasonCode: 'ONYESHO', color: 'WHITE_GOLD', date: epiphany, name: { fr: 'Épiphanie', en: 'Epiphany', sw: 'Onyesho' } },
+      { key: 'baptism', seasonCode: 'KUZALIWA', color: 'WHITE_GOLD', date: baptism, name: { fr: 'Baptême du Seigneur', en: 'Baptism of the Lord', sw: 'Ubaptizo wa Bwana' } },
+      { key: 'ordinary_after_epiphany', seasonCode: 'HATUA', color: 'GREEN', date: ordinaryAfterEpiphany, name: { fr: 'Reprise du Temps Ordinaire', en: 'Ordinary Time resumes', sw: 'Kuanza tena kwa Majira ya Kawaida' } },
+      { key: 'ash_wednesday', seasonCode: 'KUFUNGA', color: 'PURPLE', date: ashWednesday, name: { fr: 'Mercredi des Cendres', en: 'Ash Wednesday', sw: 'Jumatano ya Majivu' } },
+      { key: 'palm_sunday', seasonCode: 'KUFUNGA', color: 'PURPLE', date: palmSunday, name: { fr: 'Dimanche des Rameaux', en: 'Palm Sunday', sw: 'Jumapili ya Matawi' } },
+      { key: 'maundy_thursday', seasonCode: 'KUFUNGA', color: 'WHITE_GOLD', date: maundyThursday, name: { fr: 'Jeudi Saint', en: 'Maundy Thursday', sw: 'Alhamisi Kuu' } },
+      { key: 'good_friday', seasonCode: 'KUFUNGA', color: 'RED', date: goodFriday, name: { fr: 'Vendredi Saint', en: 'Good Friday', sw: 'Ijumaa Kuu' } },
+      { key: 'easter', seasonCode: 'PASAKA', color: 'WHITE_GOLD', date: easter, name: { fr: 'Dimanche de Pâques', en: 'Easter Day', sw: 'Siku ya Pasaka' } },
+      { key: 'ascension', seasonCode: 'PASAKA', color: 'WHITE_GOLD', date: ascension, name: { fr: 'Ascension du Seigneur', en: 'Ascension of the Lord', sw: 'Kupaa kwa Bwana' } },
+      { key: 'pentecost', seasonCode: 'PENTEKOTE', color: 'RED', date: pentecost, name: { fr: 'Pentecôte', en: 'Pentecost', sw: 'Pentekote' } },
+      { key: 'trinity', seasonCode: 'TRINITE', color: 'WHITE_GOLD', date: trinity, name: { fr: 'Sainte Trinité', en: 'Trinity Sunday', sw: 'Utatu Mtakatifu' } },
+      { key: 'ordinary_after_trinity', seasonCode: 'HATUA', color: 'GREEN', date: ordinaryAfterTrinity, name: { fr: 'Temps Ordinaire — Hatua 1', en: 'Ordinary Time — Sunday 1 after Trinity', sw: 'Majira ya Kawaida — Hatua ya 1' } }
+    ];
+
+    return {
+      startYear,
+      endYear,
+      startDate: advent,
+      endDate: this.addDays(this.getFirstSundayOfAdvent(endYear), -1),
+      items
+    };
+  }
+
+  /**
+   * Prochaine occurrence d'une fête à date fixe (mois 1-12, jour).
+   * La date du jour reste « la prochaine occurrence » (elle n'est pas sautée).
+   */
+  static getNextFeastDate(month, day, reference = new Date()) {
+    const ref = new Date(reference.getFullYear(), reference.getMonth(), reference.getDate());
+    let feast = new Date(ref.getFullYear(), month - 1, day);
+    if (feast < ref) feast = new Date(ref.getFullYear() + 1, month - 1, day);
+    return feast;
+  }
+
   /**
    * Analyse liturgique complète pour une date donnée
    */

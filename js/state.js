@@ -11,6 +11,7 @@ class AppState {
     this.state = {
       language: saved.language || 'fr', // 'fr' | 'en' | 'sw'
       role: saved.role || 'congregation', // 'priest' | 'congregation'
+      onboarded: saved.onboarded === true, // configuration initiale terminée
       currentView: 'home', // 'home' | 'service_viewer' | 'daily_offices' | 'marriage_rite' | 'calendar'
       activeServiceId: null, // 'morning_worship' | 'holy_communion' | 'office_morning' | 'office_evening' | 'litanies_rdc'
       activeStepIndex: 0,
@@ -37,6 +38,7 @@ class AppState {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         language: this.state.language,
         role: this.state.role,
+        onboarded: this.state.onboarded,
         fontSize: this.state.fontSize,
         theme: this.state.theme
       }));

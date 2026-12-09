@@ -68,6 +68,17 @@ export const LITURGICAL_COLORS = {
   }
 };
 
+export const SEASON_LABELS = {
+  KUJA: { fr: 'Avent', en: 'Advent', sw: 'Majilio' },
+  KUZALIWA: { fr: 'Noël', en: 'Christmas', sw: 'Kuzaliwa' },
+  ONYESHO: { fr: 'Épiphanie', en: 'Epiphany', sw: 'Onyesho' },
+  HATUA: { fr: 'Temps ordinaire', en: 'Ordinary Time', sw: 'Kawaida' },
+  KUFUNGA: { fr: 'Carême', en: 'Lent', sw: 'Kufunga' },
+  PASAKA: { fr: 'Pâques', en: 'Easter', sw: 'Pasaka' },
+  PENTEKOTE: { fr: 'Pentecôte', en: 'Pentecost', sw: 'Pentekote' },
+  TRINITE: { fr: 'Trinité', en: 'Trinity', sw: 'Utatu' }
+};
+
 export const AFRICAN_COMMEMORATIONS = [
   {
     month: 2,
