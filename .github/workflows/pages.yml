@@ -35,10 +35,11 @@ jobs:
       - name: Build www/
         run: node scripts/prepare-web.mjs
 
+      # Pages doit être activé dans Settings → Pages → Source: GitHub Actions.
+      # On ne demande pas l'activation automatique : le jeton GITHUB_TOKEN n'a
+      # pas les droits d'administration nécessaires (échec « Configure Pages »).
       - name: Configure Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
