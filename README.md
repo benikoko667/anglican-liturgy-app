@@ -92,6 +92,24 @@ Le logo officiel `assets/icons/logo EAC Goma.png` sert de favicon, d’icône in
 
 ## Déploiement
 
+### En ligne (GitHub Pages)
+
+L’application web est publiée automatiquement à chaque push sur `main` par le
+workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) :
+
+**https://benikoko667.github.io/anglican-liturgy-app/**
+
+Le workflow assemble le dossier `www/` avec `scripts/prepare-web.mjs`, puis
+déploie l’artefact sur GitHub Pages. Aucune dépendance npm n’est nécessaire.
+
+### APK Android
+
+Le dernier APK signé (debug) est attaché aux releases GitHub :
+
+**https://github.com/benikoko667/anglican-liturgy-app/releases/latest**
+
+### Hébergement statique manuel
+
 Copier sur un hébergement statique (HTTPS recommandé pour la PWA) :
 
 ```text
