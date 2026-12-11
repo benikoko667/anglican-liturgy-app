@@ -149,7 +149,7 @@ Les tests couvrent la structure des données, le rendu dans les trois langues et
 
 ## Android (Capacitor)
 
-La version **0.0.1** cible un APK Android autonome : les fichiers web sont embarqués dans l’application, qui fonctionne hors ligne sans serveur.
+La version **1.0.0** cible un APK Android autonome : les fichiers web sont embarqués dans l’application, qui fonctionne hors ligne sans serveur.
 
 ### Prérequis
 
@@ -179,7 +179,7 @@ Android Studio n’est pas nécessaire. Si vous l’avez installé, `npm run cap
 | --- | --- |
 | `capacitor.config.json` | `appId` = `org.anglican.goma.liturgie`, `appName` = `Liturgie Goma`, `webDir` = `www` |
 | `scripts/prepare-web.mjs` | Copie uniquement les fichiers servis dans `www/` |
-| `android/app/build.gradle` | `versionCode 1`, `versionName "0.0.1"` |
+| `android/app/build.gradle` | `versionCode 2`, `versionName "1.0.0"` |
 | `js/app.js` | Branche le bouton retour matériel Android sur l’historique de l’application |
 | `scripts/generate-android-icons.ps1` | Génère les icônes launcher et adaptatives depuis le logo officiel |
 
@@ -197,7 +197,7 @@ Le GIF est joué automatiquement. S’il est absent, ou si le système demande u
 ### Automatisation Git et APK
 
 - **Auto-push** : le hook `.githooks/post-commit` pousse chaque commit vers `origin`. Il est activé par `git config core.hooksPath .githooks` (déjà fait sur ce poste). Journal : `.git/auto-push.log`.
-- **Rebuild automatique** : `scripts/watch-build.ps1` surveille `js/`, `css/`, `assets/`, `android/app/src/main/res/` et les fichiers de configuration Android. Après 30 s sans modification, il lance `npm run android:build`, copie l’APK dans `%USERPROFILE%\Downloads\Liturgie-Goma-0.0.1-debug.apk` et journalise dans `%LOCALAPPDATA%\LiturgieGoma\watch-build.log`.
+- **Rebuild automatique** : `scripts/watch-build.ps1` surveille `js/`, `css/`, `assets/`, `android/app/src/main/res/` et les fichiers de configuration Android. Après 30 s sans modification, il lance `npm run android:build`, copie l’APK dans `%USERPROFILE%\Downloads\Liturgie-Goma-1.0.0-debug.apk` et journalise dans `%LOCALAPPDATA%\LiturgieGoma\watch-build.log`.
 - Le watcher démarre à l’ouverture de session via `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (valeur `LiturgieGomaBuildWatcher`).
 - Lancement manuel : `npm run watch:build`.
 - Arrêt :

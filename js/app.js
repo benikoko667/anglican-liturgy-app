@@ -135,6 +135,12 @@ export class AnglicanApp {
     if (!appPlugin || typeof appPlugin.addListener !== 'function') return;
 
     appPlugin.addListener('backButton', () => {
+      // Une fenêtre de configuration ouverte se ferme en premier : le bouton
+      // retour ne doit jamais quitter l'application par-dessus un réglage.
+      if (typeof document !== 'undefined' && document.getElementById('setup-overlay')) {
+        if (!this.setupFirstRun) this.hideSetupOverlay();
+        return;
+      }
       if ((this.navigationDepth || 0) > 0) {
         this.navigationDepth -= 1;
         window.history.back();
@@ -482,7 +488,7 @@ export class AnglicanApp {
         priestTitle: 'Prêtre / Officiant',
         priestDesc: 'Affiche les couleurs liturgiques, les ornements et les rubriques d’autel.',
         faithfulTitle: 'Fidèle / Assemblée',
-        faithfulDesc: 'Affiche uniquement ce qui aide à participer au culte : pas de couleur liturgique ni de rubrique technique.',
+        faithfulDesc: 'Pour suivre et participer au culte : les prières, les réponses et les gestes à faire au bon moment, sans les indications réservées aux officiants.',
         langLabel: 'Langue',
         close: 'Fermer',
         footnote: 'Vous pourrez changer ce choix avec le bouton « réglages » de l’en-tête.'
@@ -494,7 +500,7 @@ export class AnglicanApp {
         priestTitle: 'Priest / Officiant',
         priestDesc: 'Shows liturgical colours, vestments and altar rubrics.',
         faithfulTitle: 'Faithful / Congregation',
-        faithfulDesc: 'Shows only what helps you take part: no liturgical colour and no technical rubric.',
+        faithfulDesc: 'To follow and take part in the service: the prayers, responses and actions to do at the right time, without the notes reserved for officiants.',
         langLabel: 'Language',
         close: 'Close',
         footnote: 'You can change this choice with the settings button in the header.'
@@ -506,7 +512,7 @@ export class AnglicanApp {
         priestTitle: 'Kasisi / Mhudumu',
         priestDesc: 'Huonyesha rangi za liturjia, mavazi na maagizo ya madhabahu.',
         faithfulTitle: 'Waumini / Kusanyiko',
-        faithfulDesc: 'Huonyesha kile kinachosaidia kushiriki ibada: hakuna rangi ya liturjia wala maagizo ya kiufundi.',
+        faithfulDesc: 'Kwa kufuata na kushiriki ibada: maombi, majibu na matendo ya kufanya kwa wakati wake, bila maelekezo yaliyokusudiwa wahudumu.',
         langLabel: 'Lugha',
         close: 'Funga',
         footnote: 'Unaweza kubadilisha chaguo hili kwa kitufe cha mipangilio kwenye kichwa.'
@@ -557,7 +563,7 @@ export class AnglicanApp {
       <button type="button" class="lang-btn${state.language === code ? ' active' : ''}" data-lang="${code}" role="radio" aria-checked="${state.language === code}">${code.toUpperCase()}</button>
     `).join('');
 
-    overlay.className = 'setup-overlay';
+    overlay.className = canClose ? 'setup-overlay has-close' : 'setup-overlay';
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-labelledby', 'setup-title');

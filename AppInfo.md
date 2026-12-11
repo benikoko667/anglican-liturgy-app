@@ -15,9 +15,9 @@ Objectifs :
 
 ## 2. Identité de version
 
-- Version applicative : `0.0.1`
-- Android `versionCode` : `1`
-- Android `versionName` : `0.0.1`
+- Version applicative : `1.0.0`
+- Android `versionCode` : `2`
+- Android `versionName` : `1.0.0`
 - Package Android : `org.anglican.goma.liturgie`
 - Nom affiché : `Liturgie Goma`
 - Révision cache PWA : `APP_VERSION` dans `sw.js` (à incrémenter à chaque changement de fichier servi)
@@ -196,7 +196,7 @@ android/app/build/outputs/apk/debug/app-debug.apk
 
 ```powershell
 & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" connect <ip:port>
-& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r "$env:USERPROFILE\Downloads\Liturgie-Goma-0.0.1-debug.apk"
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r "$env:USERPROFILE\Downloads\Liturgie-Goma-1.0.0-debug.apk"
 ```
 
 ### Automatisation locale

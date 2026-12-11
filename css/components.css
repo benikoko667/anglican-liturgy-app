@@ -1224,4 +1224,26 @@ body.onboarded .role-bar-container {
   .calendar-anchor-action {
     display: none;
   }
+
+  /* Sur mobile, le bouton de fermeture reste collé en haut à droite de
+     l'écran : il ne doit pas défiler avec le panneau de réglages. */
+  .setup-overlay.has-close .setup-close {
+    position: fixed;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    z-index: 1001;
+    width: 44px;
+    min-width: 44px;
+    max-width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    padding: 0;
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* Réserve la place du bouton pour ne pas recouvrir le logo. */
+  .setup-overlay.has-close .setup-panel {
+    padding-top: 60px;
+  }
 }

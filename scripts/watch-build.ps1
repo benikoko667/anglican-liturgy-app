@@ -78,7 +78,9 @@ function Get-SourceSignature {
 
 function Invoke-Build {
     $sourceApk = Join-Path $root 'android\app\build\outputs\apk\debug\app-debug.apk'
-    $targetApk = Join-Path $env:USERPROFILE 'Downloads\Liturgie-Goma-0.0.1-debug.apk'
+    # Le nom du fichier copié suit la version déclarée dans package.json.
+    $packageJson = Get-Content -LiteralPath (Join-Path $root 'package.json') -Raw | ConvertFrom-Json
+    $targetApk = Join-Path $env:USERPROFILE ('Downloads\Liturgie-Goma-{0}-debug.apk' -f $packageJson.version)
     $startedAt = Get-Date
 
     Write-Log '=== Build APK demarre ==='

@@ -749,7 +749,7 @@ test('le cache PWA est versionné et livrable (mise à jour possible)', async ()
   assert.match(app, /showUpdateBanner/);
 });
 
-test('la configuration Android Capacitor est prête pour la 0.0.1', async () => {
+test('la configuration Android Capacitor est prête pour la 1.0.0', async () => {
   const config = JSON.parse(await readFile(new URL('../capacitor.config.json', import.meta.url), 'utf8'));
   const script = await readFile(new URL('../scripts/prepare-web.mjs', import.meta.url), 'utf8');
   const androidIcons = await readFile(new URL('../scripts/generate-android-icons.ps1', import.meta.url), 'utf8');
@@ -759,13 +759,13 @@ test('la configuration Android Capacitor est prête pour la 0.0.1', async () => 
   const manifest = JSON.parse(await readFile(new URL('../manifest.json', import.meta.url), 'utf8'));
   const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
 
-  assert.equal(pkg.version, '0.0.1');
+  assert.equal(pkg.version, '1.0.0');
   assert.match(pkg.scripts['android:build'], /assembleDebug/);
   assert.match(pkg.scripts['android:install'], /adb install/);
   assert.match(setup, /sdkmanager/);
   assert.match(gradle, /applicationId "org\.anglican\.goma\.liturgie"/);
-  assert.match(gradle, /versionCode 1/);
-  assert.match(gradle, /versionName "0\.0\.1"/);
+  assert.match(gradle, /versionCode 2/);
+  assert.match(gradle, /versionName "1\.0\.0"/);
   assert.equal(config.appId, 'org.anglican.goma.liturgie');
   assert.equal(config.appName, 'Liturgie Goma');
   assert.equal(config.webDir, 'www');
